@@ -1,0 +1,76 @@
+# Screen recordings of voicecut itself: its script, its terminal output, the storyboard and site it builds, and its renders.
+# The terminal clips replay the real output of the sample runs (the cold run, and the Dew Theory render that failed QA).
+clips:
+  - id: script
+    file: ../footage/explainer/script.mp4
+    url: null
+    about: "This video's own script.md in an editor: front matter (title, preset, voice, library), then one '##' heading per beat with narration and '> text:' and '> lower:' directions. A highlight walks down the beats."
+    moments:
+      - {at: 0.0, note: the front matter at the top of the file}
+      - {at: 0.8, note: "the first beat, '## The script', and its '> lower:' line, highlighted"}
+      - {at: 5.3, note: "the plan beat highlighted, with its '> text: Claude plans. Code checks.' line"}
+      - {at: 9.8, note: the QA beat highlighted}
+      - {at: 11.3, note: the last beat highlighted}
+    tags: [script, markdown, beats, headings, directions, editor]
+  - id: terminal-make
+    file: ../footage/explainer/terminal-make.mp4
+    url: null
+    about: "A terminal running 'voicecut make' on the Hearthwood sample: each beat voiced, then one line per step with its result: voice, align, plan, mix, render."
+    moments:
+      - {at: 0.3, note: "the command 'voicecut make samples/hearthwood/script.md' is typed"}
+      - {at: 2.1, note: "'voice beat 1/5' to 'beat 5/5' print one by one"}
+      - {at: 4.2, note: "'voice 5 beats (5 synthesized, 0 cached) with kokoro:am_michael in 12.4s'"}
+      - {at: 4.6, note: "'align 95 words timed, 97% heard exactly'"}
+      - {at: 5.0, note: "'plan kept plan.json (claude, 39cd0552cc74)'"}
+      - {at: 5.5, note: "'mix -14.0 LUFS, true peak -2.7 dBTP'"}
+      - {at: 5.9, note: "'render 9x16, 16x9 in 132s'"}
+    tags: [terminal, cli, voice, kokoro, cpu, cache, whisper, timing, words, mix, loudness]
+  - id: storyboard
+    file: ../footage/explainer/storyboard.mp4
+    url: isaiahbjork.github.io/voicecut
+    about: "The Hearthwood storyboard page: the narration of each beat with numbered cut points and orange emphasis words, a card with a frame from every planned shot (clip, start, length, why), then the next beats as the page scrolls."
+    moments:
+      - {at: 0.0, note: "title, plan by Claude (claude-sonnet-5-5), planning cost $0.051, the plan hash, 'Approved by sample run'; beat 01 'Roast day' with numbered cut markers and three shot cards"}
+      - {at: 5.0, note: "beat 02 'Labels': three label frames and the on-screen headline"}
+      - {at: 8.0, note: "beat 03 'Product page' shot cards"}
+      - {at: 11.0, note: "beat 04 'Selling more', then the heading of beat 05 'Phones'"}
+    tags: [storyboard, plan, claude, shots, cut points, emphasis, approval, review]
+  - id: sent-back
+    file: ../footage/explainer/sent-back.mp4
+    url: isaiahbjork.github.io/voicecut
+    about: "The bottom of the Hearthwood storyboard: 'Sent back to the planner', the five problems code found in Claude's first plan (a repeated clip range, shots under 1.2 seconds), then 'Corrected by code after planning: nothing' and the approve command."
+    moments:
+      - {at: 0.0, note: "the last beat, 'Phones', and its shot card"}
+      - {at: 2.5, note: "'Sent back to the planner': code found 5 problems in the first plan, e.g. 'shows home-roaster 2.4-7.1s, which beat 0 already showed', 'lasts 0.58s; shots must be at least 1.2s'"}
+      - {at: 4.5, note: "'Corrected by code after planning: nothing' and 'Approve this plan: voicecut approve ... --by'"}
+    tags: [checks, validation, repair, sent back, approve, person, hash]
+  - id: renders
+    file: ../footage/explainer/renders.mp4
+    url: null
+    about: "The Hearthwood short playing in both formats at once, wide 16:9 on the left and vertical 9:16 on the right, from the same plan, with word-by-word captions."
+    moments:
+      - {at: 0.0, note: "the home page hero in both formats, caption 'so the home page starts at the drum.'"}
+      - {at: 4.0, note: the line-up of coffee bags in both layouts}
+      - {at: 8.0, note: "the label section, 'Every coffee gets a code', with the vertical cut's own headline"}
+      - {at: 11.0, note: the Colombia label in both formats}
+    tags: [render, remotion, "9:16", "16:9", vertical, wide, formats, captions, output]
+  - id: terminal-fail
+    file: ../footage/explainer/terminal-fail.mp4
+    url: null
+    about: "A terminal replaying the real QA report of the first Dew Theory render: 'QA 9x16: FAILED', two red FAIL lines (a phone clip stretched 1.51x, past the 1.5x limit), the passing checks, then 'QA failed: nothing was published.'"
+    moments:
+      - {at: 0.3, note: "'voicecut render samples/dew-theory/script.md' is typed"}
+      - {at: 2.2, note: "'QA 9x16: FAILED' in red"}
+      - {at: 3.1, note: "'FAIL resolution mobile-home (780x1688) is stretched 1.51x; the limit is 1.5x'"}
+      - {at: 3.7, note: "loudness, silence, bed and voice checks pass"}
+      - {at: 5.2, note: "'QA failed: nothing was published. Fix the reasons above and render again.'"}
+    tags: [qa, failure, fail, resolution, stretched, nothing published, check]
+  - id: site-qa
+    file: ../footage/explainer/site-qa.mp4
+    url: isaiahbjork.github.io/voicecut
+    about: "The QA section of the voicecut site: 'Renders that fail a check never reach a person', a table of every check (loudness, silence, bed, captions, resolution, file) with the measured numbers for both samples, scrolling to the story of the failed render and the seven seeded faults."
+    moments:
+      - {at: 0.0, note: "the heading 'Renders that fail a check never reach a person'"}
+      - {at: 2.0, note: "the checks table: -14.0 LUFS, no silence over 0.6 s, bed 16.7 dB under, caption pages, worst stretch"}
+      - {at: 6.5, note: the failed Dew Theory render and the list of seven seeded faults}
+    tags: [qa, loudness, silence, captions, safe zone, measured, table, report]
