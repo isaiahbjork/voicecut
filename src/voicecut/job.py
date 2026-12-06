@@ -84,7 +84,7 @@ class Job:
                 self.preset.timing.max_pause,
             )
             fresh = sum(not a.cached for a in self._audio)
-            self.note("voice_s", time.time() - t, fresh=fresh)
+            self.note("voice_s", time.time() - t, cached=fresh == 0, fresh=fresh)
             say(
                 f"voice   {len(self._audio)} beats ({fresh} synthesized, {len(self._audio) - fresh} cached) "
                 f"with {self.voice.spec} in {time.time() - t:.1f}s"
@@ -93,10 +93,12 @@ class Job:
 
     def words(self) -> list[list[Word]]:
         if self._words is None:
+            audios = self.voiced()
+            pending = sum(not a.path.with_suffix(".words.json").exists() for a in audios)
             t = time.time()
-            self._words = align_beats(list(self.script.beats), self.voiced())
+            self._words = align_beats(list(self.script.beats), audios)
             heard = self.heard_share()
-            self.note("align_s", time.time() - t)
+            self.note("align_s", time.time() - t, cached=pending == 0)
             (self.dir / "words.json").write_text(
                 json.dumps(
                     {
@@ -116,11 +118,14 @@ class Job:
             )
         return self._words
 
-    def note(self, key: str, seconds: float, **extra: object) -> None:
-        """Step timings for the last run, kept in out/run.json (the numbers the README and site quote)."""
+    def note(self, key: str, seconds: float, *, cached: bool = False, **extra: object) -> None:
+        """Step timings, kept in out/run.json (the numbers the README and site quote). A step that only
+        read its cache keeps the timing of the last run that did the work."""
         path = self.out / "run.json"
         self.out.mkdir(exist_ok=True)
         data = json.loads(path.read_text()) if path.exists() else {}
+        if cached and key in data:
+            return
         data[key] = round(seconds, 2)
         for k, v in extra.items():
             data[f"{key.removesuffix('_s')}_{k}"] = v
