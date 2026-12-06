@@ -25,7 +25,7 @@ uv sync && npm ci --prefix render
 uv run voicecut make samples/hearthwood/script.md     # voices it, keeps the approved plan, renders, runs QA
 ```
 
-The first run downloads the Kokoro model (350 MB) and Whisper base.en (141 MB) to `~/.cache/voicecut`. The renders, SRT captions and thumbnails land in `samples/hearthwood/out/`.
+The first run downloads the Kokoro model (350 MB) and Whisper base.en (141 MB) to `~/.cache/voicecut`. The renders, SRT captions and thumbnails land in `samples/hearthwood/out/`. The run also rewrites the sample's `words.json`, `run.json`, QA reports and storyboard with what your machine measured; `git diff` shows the difference.
 
 For your own video: write a script (below), point it at a folder of clips with a `library.yaml`, then
 
@@ -59,7 +59,7 @@ Every coffee gets a code, a colour, and the skyline of the place it grows.
 > text: Every mark on the bag *means* something
 ```
 
-Each `##` heading starts a beat. Plain lines are narration; `> text:` is an on-screen headline, `> broll:` gives the planner hints, `> lower:` is a lower third, `> pause: 0.8` adds silence after the beat. The library is a YAML list of clips, each with a sentence about what it shows and, optionally, timed moments (`{at: 3.0, note: the roast-date stamp lands}`); width, height and duration are read from the file. The Hearthwood [`library.yaml`](samples/hearthwood/library.yaml) is a full example. The samples also set `signature: true`, which draws the author's handwritten signature in the corner and on the end card; leave it out for your own videos.
+Each `##` heading starts a beat. Plain lines are narration; `> text:` is an on-screen headline, `> broll:` gives the planner hints, `> lower:` is a lower third, `> pause: 0.8` adds silence after the beat. The library is a YAML list of clips, each with a sentence about what it shows and, optionally, timed moments (`{at: 3.0, note: the roast-date stamp lands}`); width, height and duration are read from the file. The Hearthwood [`library.yaml`](samples/hearthwood/library.yaml) is a full example. The samples also set `signature: true`, which draws the author's signature in the corner and on the end card; leave it out for your own videos.
 
 ## How it works
 
@@ -106,7 +106,7 @@ flowchart LR
 
 **Claude plans in words, not seconds.** A cut is "start this shot on word 15 of beat 0", and the start point inside the clip is in clip seconds. Claude sees each word's spoken time and each clip's timed moments, so it can put the roast-date stamp on screen while the narration says "roast date". Because cuts are word indexes, an approved plan survives a new take of the same voice, or another voice with `--voice`; if the new timing would break a rule, the render stops and says which. Editing the script itself (its text or front matter) needs a new plan and a new approval.
 
-**Code checks what code can check.** Every plan is checked against the library and the voice's timings: clips that exist, shots of at least 1.2 s, emphasis words that are really in the beat, no seconds of footage shown twice, no cut back into the same clip a fraction of a second away (a stutter), and enough clip for the time a shot really stays on screen. That last one is measured by the same function the timeline cuts with, so the last shot of a beat is checked through the pause after it. Problems go back to Claude once, as a list; anything still wrong after its second answer is corrected by code. Each storyboard lists both. In the three recorded plans, code sent back 1, 2 and 8 problems and then corrected 1, 0 and 5 (mostly by letting a clip keep playing instead of cutting back into it).
+**Code checks what code can check.** Every plan is checked against the library and the voice's timings: clips that exist, shots of at least 1.2 s, emphasis words that are really in the beat, no seconds of footage shown twice, no cut back into the same clip a fraction of a second away (a stutter), and enough clip for the time a shot really stays on screen. That last one is measured by the same function the timeline cuts with, so the last shot of a beat is checked through the pause after it. Problems go back to Claude once, as a list; code then corrects what it can (a clip that runs out starts earlier, a stutter becomes one continuous shot, repeated seconds move to unused footage) and checks the plan again. The storyboard lists what was sent back, what code changed, and anything still open, for the person approving to decide. In the three recorded plans, code sent back 1, 2 and 8 problems and then corrected 1, 0 and 5 (mostly by letting a clip keep playing instead of cutting back into it).
 
 **Approval is a hash, not a flag.** `approve` records who approved which plan (its SHA-256). Change the plan, by hand or by planning again, and `render` refuses until someone approves the new one; tests cover both refusals. The samples' approvals read "sample run": they were approved while the samples were being built. For your videos, `--by` is the person who signed off.
 
@@ -138,7 +138,7 @@ The first render of the Dew Theory short failed, and nothing was published:
 FAIL  resolution mobile-home (780x1688) is stretched 1.51x in the full layout; the limit is 1.5x @ 2.90s
 ```
 
-The phone recordings are 780 px wide. Filling a 1080 px frame takes 1.38x, and the bold preset's 6% push-in took the tightest frame to 1.51x. The push came down to 4% (worst stretch now 1.47x) and the render passed. The failing report is kept in [`docs/first-dew-render-qa.json`](docs/first-dew-render-qa.json).
+The phone recordings are 780 px wide. Filling a 1080 px frame takes 1.38x, and the bold preset's push-in (6%, reaching 9% on alternate shots, which start already pushed in) took the tightest frame to 1.51x. The push came down to 4% (6% at most; worst stretch now 1.47x) and the render passed. The failing report is kept in [`docs/first-dew-render-qa.json`](docs/first-dew-render-qa.json).
 
 ## The sample runs
 
@@ -169,7 +169,7 @@ The numbers come from each sample's `run.json`, the QA reports and the cassettes
 
 | Planner | When | What it is |
 |---|---|---|
-| `claude` | `ANTHROPIC_API_KEY` is set | `claude-sonnet-5-5` with structured output (`output_config.format`), effort `medium`. Before each call, its worst case (the prompt's size plus all of `max_tokens` out) is added to what the plan has spent; a call that could pass `--max-usd` (default $1) is not sent. A plan costs five to twelve cents. |
+| `claude` | `ANTHROPIC_API_KEY` is set | `claude-sonnet-5-5` with structured output (`output_config.format`), effort `medium`. Before each call, its worst case (the prompt's size plus all of `max_tokens` out) is added to what the plan has spent; a call that could pass `--max-usd` (default $1) is not sent. A plan costs four to twelve cents. |
 | `replay` | `--planner replay` | Rebuilds the request from the recorded timings, checks it is identical to the cassette, and returns the recorded answer. No key, no network. |
 | `rules` | no key | A deterministic stand-in that matches words to clip tags, one clip per sentence. It is not a model; it exists so the tests and a keyless first run have a plan. It never silently replaces an out-of-date Claude plan: that needs a key or an explicit `--planner rules`. |
 
@@ -197,6 +197,6 @@ tests/            unit tests, the seeded QA faults, cassette replays, and an end
 
 The footage in `samples/footage/` is screen recordings of the Hearthwood Coffee and Dew Theory Shopify stores, built by the author, and, for the explainer, of voicecut's own terminal output, storyboards, site and renders. The music beds are synthesised (no samples).
 
-The MIT license covers the code. Two assets are not covered by it: the Bjork Grotesk font files and the handwritten signature (`src/voicecut/assets/signature.svg`, `render/src/parts/name-paths.ts`) are the author's own, included so the samples render. For your own videos, put your faces in `src/voicecut/assets/fonts/` (the caption face is named per preset) and leave `signature:` off. Geist Mono is under the SIL Open Font License.
+The MIT license covers the code. Two assets are not covered by it: the Bjork Grotesk font files and the signature mark (`src/voicecut/assets/signature.svg`, `render/src/parts/name-paths.ts`, drawn from the Modernline script face as on isaiahbjork.com) are the author's own, included so the samples render. For your own videos, put your faces in `src/voicecut/assets/fonts/` (the caption face is named per preset) and leave `signature:` off. Geist Mono is under the SIL Open Font License.
 
 MIT license. Built by [Isaiah Bjorklund](https://isaiahbjork.com).

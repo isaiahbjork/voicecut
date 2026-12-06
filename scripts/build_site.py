@@ -151,6 +151,11 @@ def qa_rows(data: dict) -> str:
             lambda s: f"worst {measured(s, 'max_upscale'):.2f}× (9:16)",
         ),
         (
+            "Footage",
+            "Every shot has clip left to its last frame, so nothing freezes",
+            lambda s: f"{measured(s, 'min_footage_left'):.2f} s to spare",
+        ),
+        (
             "File",
             "Frame count, size and loudness of the finished MP4, after encoding",
             lambda s: f"{measured(s, 'file_lufs'):.1f} LUFS in the file",
@@ -329,9 +334,9 @@ footer .links{display:flex;gap:22px;font:13px Mono,ui-monospace,monospace}
 <div class="scroll"><table><thead><tr><th>Check</th><th>What it measures</th><th>Hearthwood</th><th>Dew Theory</th></tr></thead><tbody>
 {{qa_rows}}
 </tbody></table></div>
-<div class="catch">The first Dew Theory render failed QA, and nothing was published: <code>{{first_fail}}</code>. A phone recording 780 pixels wide, pushed in for motion, was too soft for a full-bleed 1080 frame. The bold preset's push came down from 6% to 4% and the render passed.</div>
-<p style="margin-top:28px">The test suite also seeds seven faults into a clean edit, and QA must catch each one with the right check:</p>
-<ul class="faults"><li>a caption pushed into the platform's caption area</li><li>two caption pages on screen at once</li><li>a caption on top of a lower third</li><li>a 640×360 clip stretched to fill a 9:16 frame</li><li>1.2 s of dead air in the narration</li><li>a mix 6 dB too quiet</li><li>a music bed only 5 dB under the voice</li></ul>
+<div class="catch">The first Dew Theory render failed QA, and nothing was published: <code>{{first_fail}}</code>. A phone recording 780 pixels wide, pushed in for motion, was too soft for a full-bleed 1080 frame. The bold preset's push-in came down from 6% (9% on alternate shots) to 4% and the render passed.</div>
+<p style="margin-top:28px">The test suite also seeds eight faults into a clean edit, and QA must catch each one with the right check:</p>
+<ul class="faults"><li>a caption pushed into the platform's caption area</li><li>two caption pages on screen at once</li><li>a caption on top of a lower third</li><li>a 640×360 clip stretched to fill a 9:16 frame</li><li>a clip that runs out before its shot ends</li><li>1.2 s of dead air in the narration</li><li>a mix 6 dB too quiet</li><li>a music bed only 5 dB under the voice</li></ul>
 </section>
 <section><p class="k">The run, measured</p><h2>What these two videos took</h2>
 <p>On an Apple-silicon laptop. Voice and word timing are from a cold run, every beat voiced from scratch; render times are from the latest render, on a laptop busy with other work. Planning cost {{cost_total}} in total for the two recorded Claude plans.</p>
