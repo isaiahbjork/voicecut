@@ -3,8 +3,8 @@
  "voice_fresh": 8,
  "align_s": 12.56,
  "plan_s": 70.87,
- "mix_s": 2.19,
- "render_s": 91.14,
+ "mix_s": 2.18,
+ "render_s": 82.18,
  "render_formats": "16x9",
  "render_video_seconds": 58.4
 }
