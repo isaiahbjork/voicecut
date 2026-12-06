@@ -45,7 +45,7 @@ def test_clean_edit_passes(project: Path, aspect: str) -> None:
     job, tl, mix = setup(project, aspect)
     r = run(job, tl, mix)
     assert r.ok, [c.detail for c in r.failures]
-    assert {c.name for c in r.checks} >= {"captions", "titles", "resolution", "loudness", "silence", "bed"}
+    assert {c.name for c in r.checks} >= {"captions", "titles", "resolution", "footage", "loudness", "silence", "bed"}
     assert abs(r.measured["lufs"] - -14.0) <= 0.5
     assert abs(r.measured["bed_under_voice_db"] - 16.0) <= 2.5
 
@@ -78,6 +78,15 @@ def test_low_resolution_clip(project: Path, clips: Path) -> None:
     r = run(job, tl, mix)
     assert failed(r) == {"resolution"}
     assert "stretched 5.6" in r.failures[0].detail
+
+
+def test_clip_runs_out_before_its_shot_ends(project: Path) -> None:
+    job, tl, mix = setup(project)
+    s = tl.shots[1]
+    tl.shots[1] = s.model_copy(update={"clip_from": s.clip_duration - 0.5})  # half a second left, a longer shot
+    r = run(job, tl, mix)
+    assert failed(r) == {"footage"}
+    assert "would freeze" in r.failures[0].detail
 
 
 def test_dead_air_in_the_narration(project: Path) -> None:

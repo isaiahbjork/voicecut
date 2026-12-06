@@ -16,12 +16,16 @@ from .align import Word
 from .captions import Page, TimedWord, mark_emphasis, paginate, text_width
 from .config import Box, Format, Layout, Preset, asset
 from .library import Clip, Library, clip_src
-from .plan import Plan
+from .plan import Pacing, Plan, screen_spans
 from .script import Script
 
 FPS = 30
 PHONE_BEZEL = 14
 WINDOW_BAR = {"9x16": 34, "16x9": 36}
+# the browser window desktop footage sits in: left edge, width, and the top (16:9) or bottom (9:16) edge.
+# In 9:16 the page is fitted to the window's width, never cropped, and the window sits on the captions.
+WINDOW = {"9x16": (24.0, 1032.0, 1234.0), "16x9": (320.0, 1280.0, 64.0)}
+END_HOLD = 0.3  # the last shot runs this far past the start of the end card, under its fade
 
 
 class ShotT(BaseModel):
@@ -147,6 +151,12 @@ def frames(t: float) -> int:
     return round(t * FPS)
 
 
+def pacing(timing: Timing, preset: Preset) -> Pacing:
+    """What the planner and its checks need to know about time: where beats start and where cuts land."""
+    t = preset.timing
+    return Pacing(t.min_shot, t.cut_before, tuple(timing.beat_start), timing.end_card + END_HOLD)
+
+
 def lay_out_time(script: Script, preset: Preset, durations: list[float], words: list[list[Word]]) -> Timing:
     t = preset.timing
     starts: list[float] = []
@@ -174,8 +184,9 @@ def media_geometry(layout: Layout, fmt: Format, clip: Clip) -> tuple[Box, Box]:
         return b, b
     if layout == "window":
         bar = WINDOW_BAR[fmt.aspect]
-        # in 9:16 the window is cropped taller than the page (centre of a desktop page), so it reads on a phone
-        x, w, y, h = (24.0, 1032.0, 400.0, 800.0) if tall else (320.0, 1280.0, 64.0, 1280.0 * ar)
+        x, w, edge = WINDOW[fmt.aspect]
+        h = w * ar
+        y = edge - bar - h if tall else edge
         return Box(x=x, y=y, w=w, h=bar + h), Box(x=x, y=y + bar, w=w, h=h)
     if layout == "card":
         x, w = (24.0, 1032.0) if tall else (240.0, 1440.0)
@@ -217,19 +228,19 @@ def build(
 ) -> tuple[Timeline, list[Page]]:
     timing = lay_out_time(script, preset, durations, words)
     cap_font = asset(preset.captions.font)
-    t = preset.timing
 
-    # shots: each cut lands `cut_before` ahead of its word; the first shot is under the title card
-    cuts: list[tuple[float, float, str, float, str]] = []  # (start s, word time s, clip, clip_from, why)
-    for bp, ws in zip(plan.beats, words, strict=True):
-        b0 = timing.beat_start[bp.beat]
-        for s in bp.shots:
-            wt = b0 + ws[s.at_word].start
-            cuts.append((max(0.0, wt - t.cut_before), wt, s.clip, s.clip_from, s.why))
-    cuts[0] = (0.0, *cuts[0][1:])
+    # shots, timed by the same function the plan checks use. A shot that picks up its clip exactly where the
+    # previous one left it is no cut at all, so it is drawn as one shot with one push.
+    runs: list[tuple[float, float, float, str, str]] = []  # (start s, end s, clip_from s, clip, why)
+    planned = [s for bp in plan.beats for s in bp.shots]
+    for s, sp in zip(planned, screen_spans(plan.beats, words, pacing(timing, preset)), strict=True):
+        if runs and runs[-1][3] == s.clip and abs(runs[-1][2] + (runs[-1][1] - runs[-1][0]) - sp.clip_from) < 0.05:
+            a, _, cf, cid, why = runs[-1]
+            runs[-1] = (a, sp.end, cf, cid, why)
+            continue
+        runs.append((sp.start, sp.end, sp.clip_from, s.clip, s.why))
     shots: list[ShotT] = []
-    for i, (a, wt, cid, cfrom, why) in enumerate(cuts):
-        b = cuts[i + 1][0] if i + 1 < len(cuts) else timing.end_card + 0.3
+    for i, (a, b, cfrom, cid, why) in enumerate(runs):
         clip = lib.get(cid)
         layout = preset.layout[fmt.aspect][clip.kind]
         frame, media = media_geometry(layout, fmt, clip)
@@ -242,7 +253,7 @@ def build(
                 layout=layout,
                 start=frames(a),
                 end=frames(b),
-                clip_from=round(max(0.0, cfrom - (wt - a)), 3),
+                clip_from=round(cfrom, 3),
                 clip_duration=round(clip.duration, 3),
                 push=(round(push[0], 4), round(push[1], 4)),
                 frame=frame,
@@ -312,7 +323,7 @@ def build(
         preset=preset.name,
         style=style,
         safe=fmt.safe,
-        title=TitleT(kicker=script.kicker, text=script.title, out=max(6, frames(t.lead_in) - 2)),
+        title=TitleT(kicker=script.kicker, text=script.title, out=max(6, frames(preset.timing.lead_in) - 2)),
         shots=shots,
         captions=captions,
         texts=texts,
@@ -320,8 +331,8 @@ def build(
             start=frames(timing.end_card),
             line=script.end,
             url=script.url,
-            logo=Path(preset.logo).name if preset.logo else None,
-            byline=preset.byline,
+            logo="signature" if script.signature else None,
+            byline=script.byline,
         ),
         chrome=preset.chrome and fmt.aspect == "16x9",
         progress=[frames(s) for s in timing.beat_start],
@@ -346,12 +357,14 @@ def _texts(script: Script, preset: Preset, fmt: Format, timing: Timing, duration
             sw = text_width(sub.strip().upper(), mono, sub_size, 0.12) if sub.strip() else 0.0
             w = max(tw, sw) + 2 * 22 + 14  # padding and the accent tick
             h = size * 1.2 + (sub_size * 1.5 if sub.strip() else 0) + 2 * 16
+            x, _, edge = WINDOW[fmt.aspect]
             if fmt.aspect == "9x16" and preset.layout["9x16"]["desktop"] == "window":
-                box = Box(x=safe.x, y=1236 - 24 - h, w=w, h=h)  # over the footage, bottom left
+                box = Box(x=safe.x, y=edge - 24 - h, w=w, h=h)  # over the footage, bottom left
             elif fmt.aspect == "9x16":
                 box = Box(x=safe.x, y=safe.bottom - h, w=w, h=h)
             elif preset.layout["16x9"]["desktop"] == "window":
-                box = Box(x=344, y=812 - h - 24, w=w, h=h)
+                bottom = edge + WINDOW_BAR["16x9"] + WINDOW["16x9"][1] * 9 / 16  # a 16:9 page in the window
+                box = Box(x=x + 24, y=bottom - 32 - h, w=w, h=h)
             else:
                 box = Box(x=safe.x, y=safe.y + 16, w=w, h=h)
             out.append(

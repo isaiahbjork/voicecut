@@ -22,8 +22,9 @@ import json
 import os
 import re
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal, cast
+from typing import Any, Literal, NamedTuple, cast
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -33,7 +34,7 @@ from .library import Library
 from .script import Script, norm_word
 
 MODEL = os.environ.get("VOICECUT_PLAN_MODEL", "claude-sonnet-5-5")
-PROMPT_VERSION = 3
+PROMPT_VERSION = 4
 # $ per million tokens: input, output, cache write, cache read
 PRICES = {
     "claude-sonnet-5-5": (2.00, 10.00, 2.50, 0.10),
@@ -111,13 +112,61 @@ SYSTEM = """You plan the b-roll for a short narrated video. The narration is alr
 For each beat, return:
 - search: 2 to 4 short b-roll search terms for what the beat is about (what an editor would type into a stock library). They are stored with the plan even when the footage comes from the local library.
 - emphasis: 1 to 3 single words from that beat (one word per item, copied as written) that carry its meaning: a number, a product feature, the key noun. They are highlighted in the captions. At most one per sentence unless the sentence lists numbers.
-- shots: the clips that play under the beat, in order. Each shot starts on a word: at_word is that word's index in the beat (the first shot is at_word 0). Cut where the narration moves to something new that a different clip shows better; otherwise hold one clip. Every shot must last at least 1.2 seconds. clip_from is the second in the clip to start from: choose it so the moment the library describes is on screen while the words about it are spoken, and so clip_from plus the shot's length is no more than the clip's duration. why: one short line saying what the viewer sees and why it fits.
+- shots: the clips that play under the beat, in order. Each shot starts on a word: at_word is that word's index in the beat (the first shot is at_word 0). Cut where the narration moves to something new that a different clip shows better; otherwise hold one clip. Every shot must last at least 1.2 seconds. A shot stays on screen until the next cut; the last shot of a beat also covers the pause after the beat (given with each beat), and the last shot of the video runs under the end card. clip_from is the second in the clip to start from: choose it so the moment the library describes is on screen while the words about it are spoken, and so clip_from plus the time the shot is on screen is no more than the clip's duration. why: one short line saying what the viewer sees and why it fits.
 
 Rules:
 - Use only clip ids from the library. Pick footage that shows what the words say at that moment, using the library's descriptions and timed moments.
 - Prefer a phone clip when the narration is about mobile, and a desktop clip otherwise.
 - Do not show the same seconds of the same clip twice. Reusing a clip from a different point is fine.
+- Two shots in a row from the same clip must either continue exactly where the first one left off (the cut is then invisible) or jump at least a second; a small jump reads as a stutter.
 - Plan every beat, in order, once."""
+
+
+@dataclass(frozen=True)
+class Pacing:
+    """Where the edit puts each beat in time (from the preset and the voice): what a shot's real length depends on."""
+
+    min_shot: float
+    lead: float  # every cut lands this far ahead of its word
+    beat_start: tuple[float, ...]  # each beat's start on the video's clock
+    end: float  # the last shot runs to here, under the end card
+
+    def after(self, beat: int, words: list[list[Word]]) -> float:
+        """Seconds from a beat's last word to the next beat's first word (or to the end of the last shot)."""
+        last = self.beat_start[beat] + words[beat][-1].end
+        nxt = self.beat_start[beat + 1] + words[beat + 1][0].start if beat + 1 < len(words) else self.end
+        return max(0.0, nxt - last)
+
+
+class Span(NamedTuple):
+    start: float  # seconds on the video's clock
+    end: float
+    clip_from: float  # second in the clip at the shot's first frame
+    lead: float  # the shot starts this long before its word, so the clip starts that much before the planned point
+
+
+def screen_spans(beats: list[BeatPlan], words: list[list[Word]], pace: Pacing) -> list[Span]:
+    """Every shot as the edit plays it: (first second, end second, second in the clip at the first frame).
+
+    A cut lands `pace.lead` ahead of its word, the first shot starts at 0 under the title card, and each shot
+    runs until the next cut (the last one to `pace.end`). The timeline, the plan checks and QA all use this,
+    so they agree on how long a shot is on screen and how much footage it needs.
+    """
+    cuts: list[tuple[float, float, float]] = []  # (start, word time, planned clip_from)
+    for bp, ws in zip(beats, words, strict=True):
+        b0 = pace.beat_start[bp.beat]
+        for s in bp.shots:
+            wt = b0 + ws[s.at_word].start
+            cuts.append((max(0.0, wt - pace.lead), wt, s.clip_from))
+    if cuts:
+        cuts[0] = (0.0, cuts[0][1], cuts[0][2])
+    return [
+        Span(a, cuts[i + 1][0] if i + 1 < len(cuts) else pace.end, max(0.0, cfrom - (wt - a)), wt - a)
+        for i, (a, wt, cfrom) in enumerate(cuts)
+    ]
+
+
+STUTTER = 1.0  # a cut back into the same clip must jump at least this far (or continue exactly)
 
 
 def library_sha(lib: Library) -> str:
@@ -130,7 +179,7 @@ def beat_spans(words: list[list[Word]]) -> list[float]:
     return [ws[-1].end - ws[0].start if ws else 0.0 for ws in words]
 
 
-def describe_inputs(script: Script, lib: Library, words: list[list[Word]], style: str = "") -> str:
+def describe_inputs(script: Script, lib: Library, words: list[list[Word]], pace: Pacing, style: str = "") -> str:
     """The user message: the timed narration and the library. Deterministic, so a replay can match it."""
     out = [f"Video: {script.title.replace('*', '')}"]
     if style:
@@ -139,7 +188,13 @@ def describe_inputs(script: Script, lib: Library, words: list[list[Word]], style
     for beat, ws in zip(script.beats, words, strict=True):
         t0 = ws[0].start if ws else 0.0
         hints = f" | editor's hints: {', '.join(beat.broll)}" if beat.broll else ""
-        out.append(f'\nBeat {beat.index} "{beat.title}" ({beat_spans(words)[beat.index]:.1f}s){hints}')
+        after = pace.after(beat.index, words)
+        gap = (
+            f"then {after:.1f}s before the next beat"
+            if beat.index + 1 < len(words)
+            else f"then {after:.1f}s to the end"
+        )
+        out.append(f'\nBeat {beat.index} "{beat.title}" ({beat_spans(words)[beat.index]:.1f}s, {gap}){hints}')
         if beat.on_screen:
             out.append(f"on-screen headline: {beat.on_screen}")
         out.append(" ".join(f"{i}:{w.text}@{w.start - t0:.1f}" for i, w in enumerate(ws)))
@@ -157,12 +212,12 @@ def describe_inputs(script: Script, lib: Library, words: list[list[Word]], style
 
 
 def check_plan(
-    beats: list[BeatPlan], script: Script, lib: Library, words: list[list[Word]], min_shot: float, strict: bool = True
+    beats: list[BeatPlan], script: Script, lib: Library, words: list[list[Word]], pace: Pacing, strict: bool = True
 ) -> list[str]:
     """Problems with a plan, in words a planner can act on. Empty means valid.
 
-    `strict=False` skips the two style rules (repeated footage, emphasis words) and keeps only what would
-    break a render; that is what an approved plan is re-checked against when the voice is re-timed.
+    `strict=False` skips the style rules (repeated footage, stutter cuts, emphasis words) and keeps only what
+    would break a render; that is what an approved plan is re-checked against when the voice is re-timed.
     """
     problems: list[str] = []
     if [b.beat for b in beats] != [b.index for b in script.beats]:
@@ -170,7 +225,8 @@ def check_plan(
             f"beats must be exactly {[b.index for b in script.beats]} in order; got {[b.beat for b in beats]}"
         )
         return problems
-    used: list[tuple[str, float, float, int]] = []
+    placed: list[BeatPlan] = []  # the shots whose clip and cut are valid, to time the footage checks with
+    index: list[tuple[int, int, Shot, bool]] = []  # (beat, shot number as planned, shot, last in its beat)
     for bp, ws in zip(beats, words, strict=True):
         n = len(ws)
         known = {norm_word(w.text) for w in ws}
@@ -178,6 +234,7 @@ def check_plan(
             if norm_word(e) not in known:
                 problems.append(f"beat {bp.beat}: emphasis {e!r} is not a word in that beat")
         last = -1
+        good: list[tuple[int, Shot]] = []
         for k, s in enumerate(bp.shots):
             where = f"beat {bp.beat} shot {k + 1}"
             if s.clip not in lib.ids:
@@ -189,24 +246,55 @@ def check_plan(
                 problems.append(f"{where}: at_word {s.at_word} must be after the previous cut and below {n}")
                 continue
             last = s.at_word
+            good.append((k, s))
             length = shot_length(bp, k, ws)
-            if length < min_shot - 1e-6:
-                problems.append(f"{where}: lasts {length:.2f}s; shots must be at least {min_shot}s")
-            clip = lib.get(s.clip)
-            if s.clip_from + length > clip.duration + 0.05:
-                problems.append(
-                    f"{where}: {s.clip} is {clip.duration:.1f}s long, so a {length:.1f}s shot cannot "
-                    f"start at {s.clip_from:.1f}s (latest start {max(0, clip.duration - length):.1f}s)"
-                )
-            for c, a, b, beat in used if strict else []:
-                if c == s.clip and s.clip_from < b - 0.25 and a < s.clip_from + length - 0.25:
+            if length < pace.min_shot - 1e-6:
+                problems.append(f"{where}: lasts {length:.2f}s; shots must be at least {pace.min_shot}s")
+        if not bp.shots:
+            problems.append(f"beat {bp.beat}: has no shots")
+        if not good:  # time the rest of the edit as if this beat had a cut on its first word (not reported on)
+            good = [(-1, Shot(clip=lib.clips[0].id, at_word=0, clip_from=0, why=""))]
+        shots = [s.model_copy(update={"at_word": 0}) if i == 0 else s for i, (_, s) in enumerate(good)]
+        placed.append(bp.model_copy(update={"shots": shots}))
+        index += [(bp.beat, k, s, i == len(good) - 1) for i, (k, s) in enumerate(good)]
+
+    # footage, in the order the edit plays it, with each shot's real time on screen
+    used: list[tuple[str, float, float, int]] = []
+    prev: tuple[str, float] | None = None  # (clip, second in it where the previous shot ended)
+    for (beat, k, s, last_in_beat), sp in zip(index, screen_spans(placed, words, pace), strict=True):
+        if k < 0:
+            prev = None
+            continue
+        where = f"beat {beat} shot {k + 1}"
+        clip = lib.get(s.clip)
+        held = sp.end - sp.start
+        if sp.clip_from + held > clip.duration + 0.05:
+            through = " (through the pause after the beat)" if last_in_beat else ""
+            problems.append(
+                f"{where}: {s.clip} is {clip.duration:.1f}s long and this shot is on screen {held:.1f}s{through}, "
+                f"so it cannot start at {s.clip_from:.1f}s (latest start {max(0, clip.duration - held + sp.lead):.1f}s)"
+            )
+        if strict and prev and prev[0] == s.clip and 0.05 <= abs(sp.clip_from - prev[1]) < STUTTER:
+            problems.append(
+                f"{where}: cuts back into {s.clip} {sp.clip_from - prev[1]:+.1f}s from where the previous shot left "
+                f"it, which reads as a stutter; continue from {prev[1] + sp.lead:.1f}s or jump at least {STUTTER:.0f}s"
+            )
+        elif strict:
+            for c, a, b, b2 in used:
+                if c == s.clip and sp.clip_from < b - 0.25 and a < sp.clip_from + held - 0.25:
                     problems.append(
-                        f"{where}: shows {c} {s.clip_from:.1f}-{s.clip_from + length:.1f}s, "
-                        f"which beat {beat} already showed ({a:.1f}-{b:.1f}s)"
+                        f"{where}: shows {c} {sp.clip_from:.1f}-{sp.clip_from + held:.1f}s, "
+                        f"which beat {b2} already showed ({a:.1f}-{b:.1f}s)"
                     )
                     break
-            used.append((s.clip, s.clip_from, s.clip_from + length, bp.beat))
+        used.append((s.clip, sp.clip_from, sp.clip_from + held, beat))
+        prev = (s.clip, sp.clip_from + held)
     return problems
+
+
+def _flat(beats: list[BeatPlan]) -> list[tuple[int, int, Shot, bool]]:
+    """(beat, index in the beat, shot, is the beat's last shot) in the order the edit plays them."""
+    return [(bp.beat, k, s, k == len(bp.shots) - 1) for bp in beats for k, s in enumerate(bp.shots)]
 
 
 def shot_length(bp: BeatPlan, k: int, ws: list[Word]) -> float:
@@ -216,14 +304,13 @@ def shot_length(bp: BeatPlan, k: int, ws: list[Word]) -> float:
     return b - a
 
 
-def repair(beats: list[BeatPlan], script: Script, lib: Library, words: list[list[Word]], min_shot: float) -> list[str]:
+def repair(beats: list[BeatPlan], script: Script, lib: Library, words: list[list[Word]], pace: Pacing) -> list[str]:
     """Correct what is still wrong after the planner's last answer. Returns what was changed."""
     fixes: list[str] = []
-    used: list[tuple[str, float, float]] = []
     for bp, ws in zip(beats, words, strict=True):
         known = {norm_word(w.text): w.text for w in ws}
         keep = [e for e in bp.emphasis if norm_word(e) in known]
-        for e in set(bp.emphasis) - set(keep):
+        for e in [e for e in bp.emphasis if e not in keep]:
             fixes.append(f"beat {bp.beat}: dropped emphasis {e!r} (not in the beat)")
         bp.emphasis = keep
         shots = [s for s in bp.shots if s.clip in lib.ids and 0 <= s.at_word < len(ws)]
@@ -240,40 +327,52 @@ def repair(beats: list[BeatPlan], script: Script, lib: Library, words: list[list
         bp.shots = merged
         k = 0
         while k < len(bp.shots):  # merge shots that are too short into the previous one
-            if len(bp.shots) > 1 and shot_length(bp, k, ws) < min_shot:
+            if len(bp.shots) > 1 and shot_length(bp, k, ws) < pace.min_shot:
                 gone = bp.shots.pop(k if k > 0 else 1)
-                fixes.append(f"beat {bp.beat}: merged a {gone.clip} shot shorter than {min_shot}s")
+                fixes.append(f"beat {bp.beat}: merged a {gone.clip} shot shorter than {pace.min_shot}s")
                 k = 0
                 continue
             k += 1
-        for k, s in enumerate(bp.shots):
-            clip, length = lib.get(s.clip), shot_length(bp, k, ws)
-            latest = max(0.0, clip.duration - length)
-            if s.clip_from > latest + 0.05:
-                fixes.append(
-                    f"beat {bp.beat}: {s.clip} start moved {s.clip_from:.1f}s -> {latest:.1f}s to fit the shot"
-                )
-                s.clip_from = round(latest, 2)
+
+    # footage, in play order: no stutter cuts, enough clip for the time on screen, no seconds shown twice
+    used: list[tuple[str, float, float]] = []
+    prev: tuple[str, float] | None = None
+    for i, (beat, _, s, _) in enumerate(_flat(beats)):
+        sp = screen_spans(beats, words, pace)[i]
+        clip, held = lib.get(s.clip), sp.end - sp.start
+        latest = max(0.0, clip.duration - held)  # latest second in the clip the shot can start on screen
+        if prev and prev[0] == s.clip and 0.05 <= abs(sp.clip_from - prev[1]) < STUTTER and prev[1] <= latest:
+            fixes.append(f"beat {beat}: {s.clip} continues from {prev[1]:.1f}s instead of cutting back into it")
+            s.clip_from = round(prev[1] + sp.lead, 3)
+        elif sp.clip_from > latest + 0.05:
+            fixes.append(
+                f"beat {beat}: {s.clip} start moved {s.clip_from:.1f}s -> {latest + sp.lead:.1f}s to fit the shot"
+            )
+            s.clip_from = round(latest + sp.lead, 3)
+        else:
             for c, a, b in used:  # the same seconds shown twice: move to free footage if the clip has any
-                if c == s.clip and s.clip_from < b - 0.25 and a < s.clip_from + length - 0.25:
+                if c == s.clip and sp.clip_from < b - 0.25 and a < sp.clip_from + held - 0.25:
                     spots = [
                         t
-                        for t in (b, a - length)
+                        for t in (b, a - held)
                         if 0 <= t <= latest + 1e-6
-                        and not any(c2 == s.clip and t < b2 - 0.25 and a2 < t + length - 0.25 for c2, a2, b2 in used)
+                        and not any(c2 == s.clip and t < b2 - 0.25 and a2 < t + held - 0.25 for c2, a2, b2 in used)
+                        and not (prev and prev[0] == s.clip and 0.05 <= abs(t - prev[1]) < STUTTER)
                     ]
                     if spots:
-                        fixes.append(f"beat {bp.beat}: {s.clip} moved to {spots[0]:.1f}s so no seconds repeat")
-                        s.clip_from = round(spots[0], 2)
+                        fixes.append(f"beat {beat}: {s.clip} moved to {spots[0]:.1f}s so no seconds repeat")
+                        s.clip_from = round(spots[0] + sp.lead, 3)
                     break
-            used.append((s.clip, s.clip_from, s.clip_from + length))
+        sp = screen_spans(beats, words, pace)[i]
+        used.append((s.clip, sp.clip_from, sp.clip_from + held))
+        prev = (s.clip, sp.clip_from + held)
     return fixes
 
 
 # --- planners -----------------------------------------------------------------------------------
 
 
-def plan_rules(script: Script, lib: Library, words: list[list[Word]], min_shot: float, max_shot: float = 5.5) -> Plan:
+def plan_rules(script: Script, lib: Library, words: list[list[Word]], pace: Pacing, max_shot: float = 5.5) -> Plan:
     """Deterministic stand-in: one clip per sentence (long sentences split), picked by word overlap with the
     clip's tags and notes, each clip played forward from where it was last left so no seconds repeat."""
 
@@ -311,7 +410,7 @@ def plan_rules(script: Script, lib: Library, words: list[list[Word]], min_shot: 
                 shots=shots,
             )
         )
-    fixes = repair(out, script, lib, words, min_shot)
+    fixes = repair(out, script, lib, words, pace)
     return Plan(planner="rules", script_sha256=script.sha256, library_sha256=library_sha(lib), beats=out, fixes=fixes)
 
 
@@ -347,6 +446,13 @@ class Cassette:
         self.path.write_text(
             json.dumps({"exchanges": self.exchanges, "total_cost_usd": round(total, 6)}, indent=1) + "\n"
         )
+
+
+def worst_case(model: str, request: dict[str, Any]) -> float:
+    """An upper bound on what a request can cost: a token per 3 characters of prompt, and all of max_tokens out."""
+    pi, po, _, _ = PRICES.get(model, PRICES["claude-sonnet-5-5"])
+    chars = len(json.dumps(request["messages"])) + len(request["system"]) + len(json.dumps(request["output_config"]))
+    return float(chars / 3 * pi + int(request["max_tokens"]) * po) / 1e6
 
 
 def cost(model: str, usage: dict[str, Any]) -> float:
@@ -393,7 +499,7 @@ def plan_claude(
     script: Script,
     lib: Library,
     words: list[list[Word]],
-    min_shot: float,
+    pace: Pacing,
     cassette: Cassette,
     mode: Literal["live", "replay"],
     max_usd: float = 1.0,
@@ -402,7 +508,7 @@ def plan_claude(
     send = live_sender() if mode == "live" else None
     if mode == "live":
         cassette.exchanges = []
-    messages: list[dict[str, Any]] = [{"role": "user", "content": describe_inputs(script, lib, words, style)}]
+    messages: list[dict[str, Any]] = [{"role": "user", "content": describe_inputs(script, lib, words, pace, style)}]
     spent = 0.0
     beats: list[BeatPlan] = []
     for attempt in range(2):
@@ -426,6 +532,11 @@ def plan_claude(
             response = rec["response"]
         else:
             assert send is not None
+            if spent + worst_case(MODEL, request) > max_usd:
+                raise PlanError(
+                    f"this call could cost up to ${worst_case(MODEL, request):.2f}, which with ${spent:.2f} spent "
+                    f"could pass the ${max_usd:.2f} cap (--max-usd); nothing was sent"
+                )
             response = send(request)
             usd = cost(MODEL, response.get("usage", {}))
             spent += usd
@@ -447,11 +558,9 @@ def plan_claude(
             beats = [BeatPlan.model_validate(b) for b in json.loads(text)["beats"]]
         except (ValueError, KeyError) as e:
             raise PlanError(f"the plan did not match the schema: {e}") from e
-        problems = check_plan(beats, script, lib, words, min_shot)
+        problems = check_plan(beats, script, lib, words, pace)
         if not problems or attempt == 1:
             break
-        if spent > max_usd:
-            raise PlanError(f"planning spent ${spent:.2f}, over the ${max_usd:.2f} cap")
         messages = messages + [
             {"role": "assistant", "content": text},
             {
@@ -460,7 +569,7 @@ def plan_claude(
                 "and the timings. Fix them and return the whole plan again:\n- " + "\n- ".join(problems),
             },
         ]
-    fixes = repair(beats, script, lib, words, min_shot)
+    fixes = repair(beats, script, lib, words, pace)
     return Plan(
         planner="claude",
         model=MODEL,

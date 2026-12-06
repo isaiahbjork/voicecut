@@ -133,6 +133,22 @@ def check_edit(tl: Timeline, preset: Preset, report: Report) -> None:
             "resolution", "pass", f"{len(tl.shots)} shots, worst stretch {worst:.2f}x (limit {preset.qa.max_upscale}x)"
         )
 
+    spare = float("inf")
+    for s in tl.shots:
+        left = s.clip_duration - s.clip_from - sec(s.end - s.start)  # footage left when the shot ends
+        spare = min(spare, left)
+        if left < -0.05:
+            report.add(
+                "footage",
+                "fail",
+                f"{s.clip} runs out {-left:.2f}s before its shot ends and would freeze "
+                f"({s.clip_duration:.1f}s clip, shown from {s.clip_from:.1f}s for {sec(s.end - s.start):.1f}s)",
+                sec(s.end) + left,
+            )
+    report.measured["min_footage_left"] = round(spare, 3)
+    if all(c.name != "footage" for c in report.checks):
+        report.add("footage", "pass", f"every shot has footage to its last frame (closest: {spare:.2f}s to spare)")
+
 
 def check_sound(
     mix: Mix,

@@ -8,6 +8,7 @@
   storyboard.html     what the person approves    |  and why
   approval.json       who approved which plan    /
   qa-9x16.json ...    the QA reports
+  run.json            how long each step took
   out/                narration, stems, mix, renders, SRT, thumbnails (not kept in git)
 """
 
@@ -23,16 +24,16 @@ from typing import Literal
 
 from . import qa
 from .align import Word, align_beats
-from .captions import srt
+from .captions import Page, srt
 from .config import FORMATS, load_preset
 from .errors import ApprovalError, PlanError
 from .library import load_library
 from .mixdown import build_mix
-from .plan import Cassette, Plan, check_plan, library_sha, plan_claude, plan_rules
+from .plan import Cassette, Pacing, Plan, check_plan, library_sha, plan_claude, plan_rules
 from .render import mux, render_video
 from .script import load_script
 from .storyboard import write_storyboard
-from .timeline import Timeline, Timing, build, lay_out_time
+from .timeline import Timeline, Timing, build, lay_out_time, pacing
 from .voice import get_voice, synthesize_beats
 from .voice.cache import BeatAudio
 
@@ -119,10 +120,9 @@ class Job:
         return self._words
 
     def note(self, key: str, seconds: float, *, cached: bool = False, **extra: object) -> None:
-        """Step timings, kept in out/run.json (the numbers the README and site quote). A step that only
+        """Step timings, kept in run.json (the numbers the README and site quote). A step that only
         read its cache keeps the timing of the last run that did the work."""
-        path = self.out / "run.json"
-        self.out.mkdir(exist_ok=True)
+        path = self.dir / "run.json"
         data = json.loads(path.read_text()) if path.exists() else {}
         if cached and key in data:
             return
@@ -137,6 +137,9 @@ class Job:
 
     def durations(self) -> list[float]:
         return [a.duration for a in self.voiced()]
+
+    def pacing(self) -> Pacing:
+        return pacing(lay_out_time(self.script, self.preset, self.durations(), self.words()), self.preset)
 
     def load_plan(self) -> Plan | None:
         if not self.plan_path.exists():
@@ -154,27 +157,33 @@ class Job:
             self.storyboard(existing)
             return existing
         if planner == "auto":
+            if not os.environ.get("ANTHROPIC_API_KEY") and self._stale_planner() == "claude":
+                raise PlanError(
+                    "plan.json was made by Claude for an earlier version of the script or library; set "
+                    "ANTHROPIC_API_KEY to plan again with Claude, or pass --planner rules to replace it"
+                )
             planner = "claude" if os.environ.get("ANTHROPIC_API_KEY") else "rules"
-        words, min_shot = self.words(), self.preset.timing.min_shot
+        words, pace = self.words(), self.pacing()
         t = time.time()
         if planner == "rules":
-            plan = plan_rules(self.script, self.library, words, min_shot)
+            plan = plan_rules(self.script, self.library, words, pace)
         else:
             cassette = Cassette(self.cassette_path)
             if planner == "replay":
-                words = self.recorded_words()
+                words, pace = self.recorded_words(), self.recorded_pacing()
             plan = plan_claude(
                 self.script,
                 self.library,
                 words,
-                min_shot,
+                pace,
                 cassette,
                 "live" if planner == "claude" else "replay",
                 max_usd,
                 self.style_note(),
             )
             if planner == "claude":
-                (self.dir / "plan.words.json").write_text(json.dumps([[asdict(w) for w in b] for b in words]) + "\n")
+                recorded = {"durations": self.durations(), "words": [[asdict(w) for w in b] for b in words]}
+                (self.dir / "plan.words.json").write_text(json.dumps(recorded) + "\n")
         self.plan_path.write_text(plan.model_dump_json(indent=1) + "\n")
         self.note("plan_s", time.time() - t)
         say(
@@ -187,17 +196,31 @@ class Job:
     def style_note(self) -> str:
         return " ".join(x for x in (self.preset.description, self.preset.pace) if x)
 
-    def recorded_words(self) -> list[list[Word]]:
-        """The timings Claude was shown when the plan was recorded (a replay must rebuild that exact request)."""
+    def _recorded(self) -> dict[str, list]:  # type: ignore[type-arg]
         p = self.dir / "plan.words.json"
         if not p.exists():
             raise PlanError(f"{p} is missing; it is written when a plan is recorded with --planner claude")
-        return [[Word(**w) for w in b] for b in json.loads(p.read_text())]
+        data: dict[str, list] = json.loads(p.read_text())  # type: ignore[type-arg]
+        return data
+
+    def recorded_words(self) -> list[list[Word]]:
+        """The timings Claude was shown when the plan was recorded (a replay must rebuild that exact request)."""
+        return [[Word(**w) for w in b] for b in self._recorded()["words"]]
+
+    def recorded_pacing(self) -> Pacing:
+        """The pacing at recording time: the beat lengths of the voice Claude planned against."""
+        durations = [float(d) for d in self._recorded()["durations"]]
+        return pacing(lay_out_time(self.script, self.preset, durations, self.recorded_words()), self.preset)
+
+    def _stale_planner(self) -> str | None:
+        """Who made the plan.json on disk, if it is there but no longer matches the script or library."""
+        if not self.plan_path.exists():
+            return None
+        planner: str = json.loads(self.plan_path.read_text()).get("planner", "")
+        return planner
 
     def check_fits(self, plan: Plan) -> None:
-        problems = check_plan(
-            plan.beats, self.script, self.library, self.words(), self.preset.timing.min_shot, strict=False
-        )
+        problems = check_plan(plan.beats, self.script, self.library, self.words(), self.pacing(), strict=False)
         if problems:
             raise PlanError(
                 "the approved plan no longer fits this voice's timing:\n  "
@@ -277,17 +300,27 @@ class Job:
             if b.pause and b.pause > self.preset.qa.max_silence
         ]
 
-    def timelines(self, plan: Plan, aspects: list[str]) -> list[tuple[Timeline, list]]:  # type: ignore[type-arg]
+    def timelines(self, plan: Plan, aspects: list[str]) -> list[tuple[Timeline, list[Page]]]:
         return [
             build(self.script, self.preset, FORMATS[a], plan, self.library, self.durations(), self.words())
             for a in aspects
         ]
 
     def render(self, aspects: list[str], crf: int = 20, skip_video: bool = False) -> dict[str, qa.Report]:
-        """Mix, check, render, check again. A render that fails QA is kept as *.failed.mp4 and nothing ships."""
+        """Mix, check, render, check again. A render that fails QA is kept as *.failed.mp4 and nothing ships:
+        the previous video, SRT and thumbnail for that format are removed before anything is checked."""
         plan = self.approved_plan()
         self.check_fits(plan)
         self.out.mkdir(exist_ok=True)
+        if not skip_video:
+            for a in aspects:
+                for f in (
+                    f"{self.dir.name}-{a}.mp4",
+                    f"{self.dir.name}-{a}.failed.mp4",
+                    f"captions-{a}.srt",
+                    f"thumb-{a}.jpg",
+                ):
+                    (self.out / f).unlink(missing_ok=True)
         built = self.timelines(plan, aspects)
         timing = lay_out_time(self.script, self.preset, self.durations(), self.words())
         t = time.time()
@@ -298,13 +331,12 @@ class Job:
             f"in {time.time() - t:.1f}s"
         )
         reports: dict[str, qa.Report] = {}
-        for tl, pages in built:
+        for tl, _ in built:
             r = qa.Report(tl.aspect)
             qa.check_edit(tl, self.preset, r)
             qa.check_sound(mix, self.preset, timing.words[0].start, timing.words[-1].end, r, self.pauses(timing))
             qa.check_alignment(self.heard_share(), self.preset, r)
             reports[tl.aspect] = r
-            (self.out / f"captions-{tl.aspect}.srt").write_text(srt(pages))
         failed = [a for a, r in reports.items() if not r.ok]
         if failed or skip_video:
             for a, r in reports.items():
@@ -319,7 +351,10 @@ class Job:
             final = mux(video, mix.mix, self.out / f"{self.dir.name}-{tl.aspect}.mp4")
             video.unlink()
             qa.check_file(final, tl, self.preset, reports[tl.aspect])
-            if not reports[tl.aspect].ok:
+            if reports[tl.aspect].ok:
+                (self.out / f"captions-{tl.aspect}.srt").write_text(srt(timing.words))
+            else:
                 final.rename(final.with_suffix(".failed.mp4"))
+                thumb.unlink(missing_ok=True)
             reports[tl.aspect].save(self.dir / f"qa-{tl.aspect}.json")
         return reports
