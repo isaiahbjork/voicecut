@@ -6,6 +6,8 @@ voice: kokoro:am_michael
 library: library.yaml
 url: github.com/isaiahbjork/voicecut
 end: Script in. Video out.
+byline: Built by Isaiah Bjorklund
+signature: true          # the author's signature; leave it out for your own videos
 ---
 
 ## The script

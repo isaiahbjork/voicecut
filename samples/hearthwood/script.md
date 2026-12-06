@@ -5,6 +5,8 @@ preset: studio
 voice: kokoro:am_michael
 library: library.yaml
 url: isaiahbjork.github.io/hearthwood-coffee
+byline: Built by Isaiah Bjorklund
+signature: true          # the author's signature; leave it out for your own videos
 ---
 
 ## Roast day

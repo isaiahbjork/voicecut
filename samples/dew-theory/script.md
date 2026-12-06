@@ -5,6 +5,8 @@ preset: bold
 voice: kokoro:af_heart
 library: library.yaml
 url: isaiahbjork.github.io/dew-theory
+byline: Built by Isaiah Bjorklund
+signature: true          # the author's signature; leave it out for your own videos
 ---
 
 ## The job

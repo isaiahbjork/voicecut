@@ -59,6 +59,8 @@ class Script(BaseModel):
     kicker: str | None = None
     end: str | None = None  # closing line on the end card
     url: str | None = None  # shown on the end card
+    byline: str | None = None  # a credit line on the end card
+    signature: bool = False  # the author's drawn signature in the corner and on the end card (see the README)
     beats: tuple[Beat, ...] = Field(min_length=1)
     path: str | None = None
     sha256: str = ""
@@ -147,6 +149,8 @@ def parse_script(src: str, path: str | None = None) -> Script:
         kicker=str(meta["kicker"]) if meta.get("kicker") else None,
         end=str(meta["end"]) if meta.get("end") else None,
         url=str(meta["url"]) if meta.get("url") else None,
+        byline=str(meta["byline"]) if meta.get("byline") else None,
+        signature=bool(meta.get("signature", False)),
         beats=tuple(beats),
         path=path,
         sha256=hashlib.sha256(src.encode()).hexdigest(),

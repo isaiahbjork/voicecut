@@ -153,9 +153,7 @@ class Preset(BaseModel):
     layout: dict[str, dict[str, Layout]] = Field(default_factory=lambda: _default_layout())
     push: float = Field(default=0.05, ge=0, le=0.3)  # slow push-in over each shot
     backdrop: Literal["stage", "blur"] = "stage"  # behind framed footage: the dark stage, or the clip itself, blurred
-    chrome: bool = True  # signature + section label + progress line (16:9)
-    logo: str | None = "signature.svg"
-    byline: str | None = "Built by Isaiah Bjorklund"
+    chrome: bool = True  # section label and progress line (16:9), and the signature when the script asks for it
 
 
 def load_preset(name_or_path: str) -> Preset:
