@@ -56,10 +56,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - uses: actions/cache@v4
+      - uses: actions/cache@v4  # the models only: the voiced beats are not cached, so every run voices afresh
         with:
-          path: ~/.cache/voicecut
-          key: voicecut-models-kokoro-v1.0-whisper-base.en
+          path: |
+            ~/.cache/voicecut/kokoro
+            ~/.cache/voicecut/whisper
+          key: voicecut-models-only-kokoro-v1.0-whisper-base.en
       - run: uv sync --locked
       - run: uv run voicecut render samples/hearthwood/script.md --check-only
       - run: uv run voicecut render samples/dew-theory/script.md --check-only
