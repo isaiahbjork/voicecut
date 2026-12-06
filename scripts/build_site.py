@@ -92,6 +92,29 @@ def sample(name: str) -> dict:
     }
 
 
+def explainer_media() -> dict | None:
+    """The explainer, made by voicecut about voicecut (16:9 only); None until it has been rendered."""
+    d = ROOT / "samples" / "explainer"
+    src = d / "out" / "explainer-16x9.mp4"
+    if not src.exists():
+        return None
+    qa = json.loads((d / "qa-16x9.json").read_text())
+    if not qa["ok"]:
+        raise SystemExit("the explainer failed QA; it does not go on the site")
+    web_copy(src, SITE / "media" / "explainer-16x9.mp4")
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-ss", "0.1", "-i", str(src), "-frames:v", "1", "-q:v", "3"]
+        + [str(SITE / "media" / "explainer-16x9.jpg")],
+        check=True,
+    )
+    shutil.copy(d / "storyboard.html", SITE / "storyboards" / "explainer.html")
+    run = json.loads((d / "out" / "run.json").read_text())
+    return {
+        "cost": json.loads((d / "plan.cassette.json").read_text())["total_cost_usd"],
+        "seconds": run["render_video_seconds"],
+    }
+
+
 def measured(s: dict, key: str, aspect: str = "9x16") -> float:
     return s["qa"][aspect]["measured"][key]
 
@@ -174,7 +197,7 @@ def main() -> None:
     data = {n: sample(n) for n, _, _ in SAMPLES}
     failure = json.loads((ROOT / "docs" / "first-dew-render-qa.json").read_text())
     first_fail = next(c for c in failure["checks"] if c["status"] == "fail")
-    explainer = (SITE / "media" / "explainer-16x9.mp4").exists()
+    explainer = explainer_media()
 
     def phone(n: str, title: str, preset: str) -> str:
         s = data[n]
@@ -187,8 +210,12 @@ def main() -> None:
 <figcaption><b>{e(title)}</b><span>16:9 from the same script and plan</span></figcaption></figure>"""
 
     explainer_html = (
-        """<section id="explainer"><p class="k">How it works, made with voicecut</p>
-<figure class="wide solo"><video src="media/explainer-16x9.mp4" poster="media/explainer-16x9.jpg" controls playsinline preload="none"></video></figure></section>"""
+        f"""<section id="explainer"><p class="k">How it works, made with voicecut</p>
+<h2>The explainer is <em>its own</em> output</h2>
+<p>Its script, its b-roll (recordings of this repo's terminal, storyboard and site) and its plan went through the same pipeline: Kokoro voice, Claude plan for ${explainer["cost"]:.3f}, one approval, QA passed.</p>
+<figure class="wide solo"><video src="media/explainer-16x9.mp4" poster="media/explainer-16x9.jpg" controls playsinline preload="none"></video>
+<figcaption><b>How voicecut turns a script into a video</b><span>studio preset · {explainer["seconds"]:.0f} s · 16:9 · QA passed</span>
+<a href="storyboards/explainer.html">Storyboard</a></figcaption></figure></section>"""
         if explainer
         else ""
     )
