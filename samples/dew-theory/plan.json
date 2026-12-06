@@ -1,7 +1,7 @@
 {
  "planner": "claude",
  "model": "claude-sonnet-5-5",
- "script_sha256": "dd8ace83c110586da5af0b4e3a325571011be0bb2b6b295fa9a79e84ed587b86",
+ "script_sha256": "192087cdcfbc3b4601e5c2247aab375b511a09724b6d5fc45da397a2269c66cc",
  "library_sha256": "d0686279556a47fe33c2c017dd08667ccff5af7d3669a45d4f9a2ac72bde4cae",
  "beats": [
   {
@@ -20,13 +20,13 @@
      "clip": "product",
      "at_word": 0,
      "clip_from": 0.0,
-     "why": "Serum packshot on tinted paper shows the one bottle most stores sell."
+     "why": "Serum packshot shows the one bottle most stores sell"
     },
     {
      "clip": "mobile-home",
      "at_word": 6,
      "clip_from": 0.0,
-     "why": "Phone home page with 'Shop the Routine $124' as the $124 routine is named."
+     "why": "Hero with 'Shop the Routine $124' as the $124 routine is named"
     }
    ]
   },
@@ -34,12 +34,11 @@
    "beat": 1,
    "search": [
     "face scan video",
-    "woman turning head",
-    "skincare website hero",
+    "website hero headline",
     "tap skin concern"
    ],
    "emphasis": [
-    "hero",
+    "scan",
     "transparent",
     "shop"
    ],
@@ -48,19 +47,19 @@
      "clip": "hero-scan",
      "at_word": 0,
      "clip_from": 0.0,
-     "why": "Face-scan hero with headline as the hero is introduced."
+     "why": "Transparent face-scan video beside the headline"
     },
     {
      "clip": "hero-scan",
-     "at_word": 10,
-     "clip_from": 6.0,
-     "why": "Head turns to profile while the video is described cut out and playing transparent."
+     "at_word": 15,
+     "clip_from": 4.8,
+     "why": "Scan keeps playing transparent, continuing on to the head turning to profile"
     },
     {
      "clip": "concerns",
      "at_word": 20,
-     "clip_from": 3.5,
-     "why": "Concern tags then the tap that opens the shop at 'into the shop' (clip 8.8s)."
+     "clip_from": 6.8,
+     "why": "Tapping a concern and the shop opening with redness products"
     }
    ]
   },
@@ -69,7 +68,7 @@
    "search": [
     "skin quiz",
     "quiz questions app",
-    "personalized routine result"
+    "routine set price"
    ],
    "emphasis": [
     "quiz",
@@ -78,22 +77,22 @@
    ],
    "shots": [
     {
-     "clip": "quiz",
+     "clip": "mobile-quiz",
      "at_word": 0,
      "clip_from": 0.0,
-     "why": "Question one of the skin quiz as it is introduced."
+     "why": "Phone quiz title as the skin quiz is introduced"
     },
     {
      "clip": "quiz",
-     "at_word": 6,
-     "clip_from": 3.0,
-     "why": "An answer is picked and the quiz auto-advances, matching 'move on by themselves'."
+     "at_word": 4,
+     "clip_from": 2.5,
+     "why": "Answer picked and quiz advances itself"
     },
     {
      "clip": "quiz",
-     "at_word": 13,
-     "clip_from": 12.0,
-     "why": "Result arrives showing the routine priced as a set."
+     "at_word": 11,
+     "clip_from": 11.0,
+     "why": "Quiz reaches the result, a routine priced as a set"
     }
    ]
   },
@@ -101,9 +100,8 @@
    "beat": 3,
    "search": [
     "three step skincare",
-    "cart free gift",
-    "checkout bundle",
-    "trial kit"
+    "free gift checkout",
+    "trial kit skincare"
    ],
    "emphasis": [
     "Three",
@@ -115,28 +113,28 @@
      "clip": "routine",
      "at_word": 0,
      "clip_from": 0.0,
-     "why": "'Three steps' section with cream texture for the three steps and one bundle."
+     "why": "'Three steps' section with cream texture macro"
     },
     {
      "clip": "checkout",
-     "at_word": 5,
-     "clip_from": 5.0,
-     "why": "Free gift unlocked in the cart as the gift is mentioned."
+     "at_word": 4,
+     "clip_from": 4.5,
+     "why": "Free gift unlocked in the cart at checkout"
     },
     {
      "clip": "product",
-     "at_word": 11,
+     "at_word": 9,
      "clip_from": 4.0,
-     "why": "Gallery of texture and hand shots stands in for the trial kit."
+     "why": "Gallery of textures and hands suits the trial kit idea"
     }
    ]
   },
   {
    "beat": 4,
    "search": [
-    "phone website speed",
-    "lighthouse score 100",
-    "mobile page"
+    "phone lighthouse score",
+    "mobile page speed",
+    "phone website scroll"
    ],
    "emphasis": [
     "hundred",
@@ -147,13 +145,7 @@
      "clip": "mobile-home",
      "at_word": 0,
      "clip_from": 10.0,
-     "why": "Phone page scrolling past the five formulas, a different part from beat 0, as the phone score is named."
-    },
-    {
-     "clip": "mobile-quiz",
-     "at_word": 8,
-     "clip_from": 3.0,
-     "why": "Another phone page, answer tapped, for Lighthouse on every page."
+     "why": "Phone scroll through the page as the phone score is stated"
     }
    ]
   }

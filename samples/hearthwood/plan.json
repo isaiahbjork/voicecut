@@ -1,7 +1,7 @@
 {
  "planner": "claude",
  "model": "claude-sonnet-5-5",
- "script_sha256": "afad743b70655f4fe56ac9118b62a5444211707ba0d4718a6e8e9de1df865074",
+ "script_sha256": "0f3e2d72adcdcad2faab164f7c0d7e4b75f3432fcf3413a130d13b1b6e70f030",
  "library_sha256": "a350566b0b6843b63fe1bf322ca611da2deb95f8772be66ffbcfcb1b50529d18",
  "beats": [
   {
@@ -9,39 +9,39 @@
    "search": [
     "coffee roaster drum",
     "roasting beans",
-    "coffee bag roast date"
+    "bag roast date"
    ],
    "emphasis": [
     "twelve",
-    "bag",
-    "date"
+    "drum",
+    "stamped"
    ],
    "shots": [
     {
      "clip": "story",
      "at_word": 0,
-     "clip_from": 0.8,
-     "why": "'Twelve kilos at a time' headline and chart while the narration says twelve kilos"
+     "clip_from": 0.0,
+     "why": "story section on twelve kilos at a time while the roastery is introduced"
     },
     {
      "clip": "home-roaster",
      "at_word": 7,
      "clip_from": 0.0,
-     "why": "Home page hero beside the roaster as the page starts at the drum"
+     "why": "home hero beside the roaster drum as the page starts at the drum"
     },
     {
      "clip": "home-roaster",
      "at_word": 15,
-     "clip_from": 2.7,
-     "why": "Roast-date stamp on the bag, then the line-up of bags, as the scroll continues"
+     "clip_from": 2.84,
+     "why": "continues from the scroll into the roaster as the first bag rises and the date stamp lands"
     }
    ]
   },
   {
    "beat": 1,
    "search": [
-    "coffee bag labels",
-    "packaging design colour",
+    "coffee bag label design",
+    "colour coded packaging",
     "mountain skyline illustration"
    ],
    "emphasis": [
@@ -54,19 +54,7 @@
      "clip": "labels",
      "at_word": 0,
      "clip_from": 0.0,
-     "why": "Blue Ethiopia label with its code and skyline as each coffee gets a code"
-    },
-    {
-     "clip": "labels",
-     "at_word": 5,
-     "clip_from": 1.9,
-     "why": "Kenya purple then Colombia red labels show the colour and skyline swaps"
-    },
-    {
-     "clip": "labels",
-     "at_word": 15,
-     "clip_from": 5.4,
-     "why": "Guatemala green label while elevation data is mentioned"
+     "why": "Ethiopia label with code and skyline, then Kenya purple as colour is named"
     }
    ]
   },
@@ -75,7 +63,7 @@
    "search": [
     "product page buy box",
     "coffee origin details",
-    "roast profile chart"
+    "roast curve chart"
    ],
    "emphasis": [
     "buy",
@@ -87,22 +75,22 @@
      "clip": "product",
      "at_word": 0,
      "clip_from": 0.0,
-     "why": "Buy box beside the bag where the product page opens"
+     "why": "buy box beside the bag as the product page opens"
     },
     {
      "clip": "product",
      "at_word": 7,
      "clip_from": 4.6,
-     "why": "Origin, altitude and process details, then the roast curve chart as it is named"
+     "why": "origin, altitude and process details, then the roast curve"
     }
    ]
   },
   {
    "beat": 3,
    "search": [
-    "pour-over coffee kit",
+    "pour-over kit",
     "coffee bundle cart",
-    "online checkout upsell"
+    "upsell checkout"
    ],
    "emphasis": [
     "kit",
@@ -113,36 +101,39 @@
      "clip": "kit",
      "at_word": 0,
      "clip_from": 0.0,
-     "why": "Pour-over kit photo with the bag swapping colour as the kit and bundles are named"
+     "why": "the pour-over kit photo with bag colour swapping"
     },
     {
      "clip": "checkout",
      "at_word": 9,
      "clip_from": 4.0,
-     "why": "Cart drawer with tiers and mug add-on, built in up to checkout"
+     "why": "cart drawer with add-ons on the way to checkout"
     }
    ]
   },
   {
    "beat": 4,
    "search": [
-    "phone website scrolling",
+    "phone coffee shop website",
     "mobile page speed",
     "Lighthouse score"
    ],
    "emphasis": [
     "phone",
-    "ninety-eight"
+    "ninety-eight",
+    "Lighthouse"
    ],
    "shots": [
     {
      "clip": "mobile-home",
      "at_word": 0,
-     "clip_from": 5.0,
-     "why": "The site on a phone, scrolling through the line-up of bags"
+     "clip_from": 2.0,
+     "why": "the site scrolling on a phone, roaster sequence smooth"
     }
    ]
   }
  ],
- "fixes": []
+ "fixes": [
+  "beat 0: home-roaster continues from 2.8s instead of cutting back into it"
+ ]
 }

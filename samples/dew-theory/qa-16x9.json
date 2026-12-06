@@ -3,6 +3,7 @@
  "ok": true,
  "measured": {
   "max_upscale": 1.06,
+  "min_footage_left": 0.313,
   "lufs": -14.0,
   "true_peak": -3.0,
   "longest_silence": 0.0,
@@ -26,7 +27,13 @@
   {
    "name": "resolution",
    "status": "pass",
-   "detail": "13 shots, worst stretch 1.06x (limit 1.5x)",
+   "detail": "11 shots, worst stretch 1.06x (limit 1.5x)",
+   "at": null
+  },
+  {
+   "name": "footage",
+   "status": "pass",
+   "detail": "every shot has footage to its last frame (closest: 0.31s to spare)",
    "at": null
   },
   {

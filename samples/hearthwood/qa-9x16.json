@@ -2,7 +2,8 @@
  "aspect": "9x16",
  "ok": true,
  "measured": {
-  "max_upscale": 0.796,
+  "max_upscale": 0.578,
+  "min_footage_left": 0.566,
   "lufs": -14.0,
   "true_peak": -2.7,
   "longest_silence": 0.0,
@@ -26,7 +27,13 @@
   {
    "name": "resolution",
    "status": "pass",
-   "detail": "11 shots, worst stretch 0.80x (limit 1.5x)",
+   "detail": "8 shots, worst stretch 0.58x (limit 1.5x)",
+   "at": null
+  },
+  {
+   "name": "footage",
+   "status": "pass",
+   "detail": "every shot has footage to its last frame (closest: 0.57s to spare)",
    "at": null
   },
   {

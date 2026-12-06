@@ -1,7 +1,7 @@
 {
  "planner": "claude",
  "model": "claude-sonnet-5-5",
- "script_sha256": "9b0abaa7a9e7842979c2688fbf806591d4055cf7bb86178e354204bd638cd677",
+ "script_sha256": "895277ac265f2dbb5f5c75cc6a8909a9c56148e12787e142b293fc33f0be986f",
  "library_sha256": "716bf44b94ba8ba8aa937be919d6937fda422a42270768c24ed6fae5536c9b57",
  "beats": [
   {
@@ -14,94 +14,105 @@
    "emphasis": [
     "markdown",
     "heading",
-    "b-roll."
+    "b-roll"
    ],
    "shots": [
     {
      "clip": "script",
      "at_word": 0,
      "clip_from": 0.0,
-     "why": "Editor shows the script front matter as the video starts with a markdown script"
+     "why": "Front matter and the script file open in the editor as the script is introduced"
     },
     {
      "clip": "script",
      "at_word": 6,
-     "clip_from": 2.3,
-     "why": "Beat headings and directions highlighted as they are described"
+     "clip_from": 2.74,
+     "why": "Highlight on the first beat heading as each heading is explained"
+    },
+    {
+     "clip": "script",
+     "at_word": 16,
+     "clip_from": 5.44,
+     "why": "Highlight walks down the beats and their direction lines as headline, lower third and hints are listed"
     }
    ]
   },
   {
    "beat": 1,
    "search": [
-    "terminal command",
+    "terminal command line",
     "text to speech",
     "laptop CPU"
    ],
    "emphasis": [
     "voice",
-    "CPU,",
-    "cached."
+    "CPU",
+    "cached"
    ],
    "shots": [
     {
      "clip": "terminal-make",
      "at_word": 0,
      "clip_from": 0.3,
-     "why": "Command typed and beats voiced one by one, locally"
+     "why": "Command typed and beats voiced one by one on the local machine"
     },
     {
-     "clip": "terminal-make",
+     "clip": "terminal-fail",
      "at_word": 13,
-     "clip_from": 5.0,
-     "why": "Mix and render lines show beats leveled and finished"
+     "clip_from": 0.3,
+     "why": "A terminal render run with its checks as each beat is finished"
     }
    ]
   },
   {
    "beat": 2,
    "search": [
-    "speech transcription",
-    "word timing",
-    "captions"
+    "speech recognition",
+    "word timing captions",
+    "audio waveform"
    ],
    "emphasis": [
     "Whisper",
-    "word,",
-    "spelling."
+    "captions"
    ],
    "shots": [
     {
      "clip": "renders",
      "at_word": 0,
      "clip_from": 0.0,
-     "why": "Word-by-word captions playing in sync with the narration"
+     "why": "Word-by-word captions playing, each word timed to the voice"
+    },
+    {
+     "clip": "renders",
+     "at_word": 7,
+     "clip_from": 2.96,
+     "why": "Captions continue, keeping the script's own wording"
     }
    ]
   },
   {
    "beat": 3,
    "search": [
-    "AI planning",
-    "storyboard shots",
-    "code validation"
+    "AI planning storyboard",
+    "code validation",
+    "checks and errors"
    ],
    "emphasis": [
     "Claude",
     "checks",
-    "timing,"
+    "back"
    ],
    "shots": [
     {
      "clip": "storyboard",
      "at_word": 0,
      "clip_from": 0.0,
-     "why": "Plan by Claude with cut markers and shot cards"
+     "why": "Plan by Claude with numbered cut points and shot cards while the picks are described"
     },
     {
      "clip": "sent-back",
      "at_word": 14,
-     "clip_from": 0.0,
+     "clip_from": 1.8,
      "why": "Code checks the plan and sends problems back to the planner"
     }
    ]
@@ -110,11 +121,11 @@
    "beat": 4,
    "search": [
     "reviewing storyboard",
-    "approve plan",
+    "approve button",
     "person reading screen"
    ],
    "emphasis": [
-    "storyboard.",
+    "storyboard",
     "approve"
    ],
    "shots": [
@@ -122,84 +133,101 @@
      "clip": "storyboard",
      "at_word": 0,
      "clip_from": 5.0,
-     "why": "The storyboard page a person reads, beat by beat"
+     "why": "Storyboard cards a person reads through"
     },
     {
      "clip": "storyboard",
      "at_word": 6,
-     "clip_from": 11.0,
-     "why": "Further beats scroll by for review before anything renders"
+     "clip_from": 7.62,
+     "why": "More shot cards on the page while nothing renders until approval"
     }
    ]
   },
   {
    "beat": 5,
    "search": [
-    "video rendering",
     "vertical and wide video",
+    "video rendering",
     "9:16 16:9"
    ],
    "emphasis": [
     "Remotion",
-    "layout:",
-    "wide."
+    "layout"
    ],
    "shots": [
     {
      "clip": "renders",
      "at_word": 0,
-     "clip_from": 5.0,
-     "why": "Same short plays in wide and vertical formats from one layout"
+     "clip_from": 5.6,
+     "why": "Both formats drawn side by side from one plan"
+    },
+    {
+     "clip": "renders",
+     "at_word": 7,
+     "clip_from": 8.9,
+     "why": "Vertical cut with its own headline next to the wide one"
     }
    ]
   },
   {
    "beat": 6,
    "search": [
-    "quality check",
+    "quality check report",
     "loudness meter",
-    "failed check report"
+    "failed check"
    ],
    "emphasis": [
     "QA",
-    "loudness,",
-    "nothing."
+    "loudness",
+    "nothing"
    ],
    "shots": [
     {
      "clip": "site-qa",
      "at_word": 0,
-     "clip_from": 2.0,
+     "clip_from": 0.0,
+     "why": "Heading: renders that fail a check never reach a person"
+    },
+    {
+     "clip": "site-qa",
+     "at_word": 4,
+     "clip_from": 1.88,
      "why": "Checks table with loudness, silence and captions measured"
     },
     {
      "clip": "terminal-fail",
      "at_word": 15,
-     "clip_from": 2.2,
-     "why": "Failed QA report in red, nothing published"
+     "clip_from": 3.8,
+     "why": "Passing checks, then the failed render report ending in nothing published"
     }
    ]
   },
   {
    "beat": 7,
    "search": [
-    "final title",
-    "video output",
-    "script to video"
+    "video render output",
+    "finished video",
+    "end card"
    ],
    "emphasis": [
-    "voicecut.",
+    "voicecut",
     "video"
    ],
    "shots": [
     {
-     "clip": "script",
+     "clip": "terminal-make",
      "at_word": 0,
-     "clip_from": 11.1,
-     "why": "Last beat highlighted in the script as a closing image"
+     "clip_from": 5.0,
+     "why": "Final plan, mix and render lines of the finished run as the video closes"
     }
    ]
   }
  ],
- "fixes": []
+ "fixes": [
+  "beat 0: script continues from 2.7s instead of cutting back into it",
+  "beat 0: script continues from 5.4s instead of cutting back into it",
+  "beat 2: renders continues from 2.9s instead of cutting back into it",
+  "beat 4: storyboard continues from 7.5s instead of cutting back into it",
+  "beat 6: site-qa continues from 1.8s instead of cutting back into it"
+ ]
 }
