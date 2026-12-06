@@ -196,6 +196,7 @@ def main() -> None:
         "BjorkGroteskAlpha-Regular-v13.woff2",
         "BjorkGroteskAlpha-Medium-v13.woff2",
         "GeistMono-Variable.woff2",
+        "LICENSE-BJORK-GROTESK.md",
     ):
         shutil.copy(ROOT / "src/voicecut/assets/fonts" / f, SITE / "fonts" / f)
     shutil.copy(ROOT / "src/voicecut/assets/signature.svg", SITE / "signature.svg")

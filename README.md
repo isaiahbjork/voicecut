@@ -197,6 +197,6 @@ tests/            unit tests, the seeded QA faults, cassette replays, and an end
 
 The footage in `samples/footage/` is screen recordings of the Hearthwood Coffee and Dew Theory Shopify stores, built by the author, and, for the explainer, of voicecut's own terminal output, storyboards, site and renders. The music beds are synthesised (no samples).
 
-The MIT license covers the code. Two assets are not covered by it: the Bjork Grotesk font files and the signature mark (`src/voicecut/assets/signature.svg`, `render/src/parts/name-paths.ts`, drawn from the Modernline script face as on isaiahbjork.com) are the author's own, included so the samples render. For your own videos, put your faces in `src/voicecut/assets/fonts/` (the caption face is named per preset) and leave `signature:` off. Geist Mono is under the SIL Open Font License.
+For your own videos, put your faces in `src/voicecut/assets/fonts/` (the caption face is named per preset) and leave `signature:` off. Geist Mono is under the SIL Open Font License.
 
-MIT license. Built by [Isaiah Bjorklund](https://isaiahbjork.com).
+The code is MIT licensed. The Bjork Grotesk font files in `src/voicecut/assets/fonts/` and `site/fonts/` are under their own license, and the signature mark (`src/voicecut/assets/signature.svg`, `site/signature.svg`, `render/src/parts/name-paths.ts`) is not licensed for reuse: [LICENSE-BJORK-GROTESK.md](src/voicecut/assets/fonts/LICENSE-BJORK-GROTESK.md). Built by [Isaiah Bjorklund](https://isaiahbjork.com).
