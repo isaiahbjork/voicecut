@@ -1,0 +1,63 @@
+{
+ "aspect": "16x9",
+ "ok": true,
+ "measured": {
+  "max_upscale": 0.717,
+  "lufs": -14.0,
+  "true_peak": -2.7,
+  "longest_silence": 0.0,
+  "bed_under_voice_db": 16.69,
+  "words_heard": 0.993,
+  "file_lufs": -14.0
+ },
+ "checks": [
+  {
+   "name": "captions",
+   "status": "pass",
+   "detail": "27 caption pages: in the safe zone, no overlaps in time or space",
+   "at": null
+  },
+  {
+   "name": "titles",
+   "status": "pass",
+   "detail": "1 lower thirds and headlines inside the safe zone",
+   "at": null
+  },
+  {
+   "name": "resolution",
+   "status": "pass",
+   "detail": "13 shots, worst stretch 0.72x (limit 1.5x)",
+   "at": null
+  },
+  {
+   "name": "loudness",
+   "status": "pass",
+   "detail": "-14.0 LUFS integrated, true peak -2.7 dBTP",
+   "at": null
+  },
+  {
+   "name": "silence",
+   "status": "pass",
+   "detail": "no silence over 0.6s between the first and last word",
+   "at": null
+  },
+  {
+   "name": "bed",
+   "status": "pass",
+   "detail": "bed sits 16.7 dB under the voice while it speaks (target 16.0 dB)",
+   "at": null
+  },
+  {
+   "name": "voice",
+   "status": "pass",
+   "detail": "the aligner heard 99% of the script's words exactly",
+   "at": null
+  },
+  {
+   "name": "file",
+   "status": "pass",
+   "detail": "1920x1080, 1752 frames at 30 fps, AAC at -14.0 LUFS",
+   "at": null
+  }
+ ]
+}

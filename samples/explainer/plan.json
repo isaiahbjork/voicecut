@@ -1,0 +1,205 @@
+{
+ "planner": "claude",
+ "model": "claude-sonnet-5-5",
+ "script_sha256": "9b0abaa7a9e7842979c2688fbf806591d4055cf7bb86178e354204bd638cd677",
+ "library_sha256": "716bf44b94ba8ba8aa937be919d6937fda422a42270768c24ed6fae5536c9b57",
+ "beats": [
+  {
+   "beat": 0,
+   "search": [
+    "markdown script editor",
+    "writing script",
+    "headings in code editor"
+   ],
+   "emphasis": [
+    "markdown",
+    "heading",
+    "b-roll."
+   ],
+   "shots": [
+    {
+     "clip": "script",
+     "at_word": 0,
+     "clip_from": 0.0,
+     "why": "Editor shows the script front matter as the video starts with a markdown script"
+    },
+    {
+     "clip": "script",
+     "at_word": 6,
+     "clip_from": 2.3,
+     "why": "Beat headings and directions highlighted as they are described"
+    }
+   ]
+  },
+  {
+   "beat": 1,
+   "search": [
+    "terminal command",
+    "text to speech",
+    "laptop CPU"
+   ],
+   "emphasis": [
+    "voice",
+    "CPU,",
+    "cached."
+   ],
+   "shots": [
+    {
+     "clip": "terminal-make",
+     "at_word": 0,
+     "clip_from": 0.3,
+     "why": "Command typed and beats voiced one by one, locally"
+    },
+    {
+     "clip": "terminal-make",
+     "at_word": 13,
+     "clip_from": 5.0,
+     "why": "Mix and render lines show beats leveled and finished"
+    }
+   ]
+  },
+  {
+   "beat": 2,
+   "search": [
+    "speech transcription",
+    "word timing",
+    "captions"
+   ],
+   "emphasis": [
+    "Whisper",
+    "word,",
+    "spelling."
+   ],
+   "shots": [
+    {
+     "clip": "renders",
+     "at_word": 0,
+     "clip_from": 0.0,
+     "why": "Word-by-word captions playing in sync with the narration"
+    }
+   ]
+  },
+  {
+   "beat": 3,
+   "search": [
+    "AI planning",
+    "storyboard shots",
+    "code validation"
+   ],
+   "emphasis": [
+    "Claude",
+    "checks",
+    "timing,"
+   ],
+   "shots": [
+    {
+     "clip": "storyboard",
+     "at_word": 0,
+     "clip_from": 0.0,
+     "why": "Plan by Claude with cut markers and shot cards"
+    },
+    {
+     "clip": "sent-back",
+     "at_word": 14,
+     "clip_from": 0.0,
+     "why": "Code checks the plan and sends problems back to the planner"
+    }
+   ]
+  },
+  {
+   "beat": 4,
+   "search": [
+    "reviewing storyboard",
+    "approve plan",
+    "person reading screen"
+   ],
+   "emphasis": [
+    "storyboard.",
+    "approve"
+   ],
+   "shots": [
+    {
+     "clip": "storyboard",
+     "at_word": 0,
+     "clip_from": 5.0,
+     "why": "The storyboard page a person reads, beat by beat"
+    },
+    {
+     "clip": "storyboard",
+     "at_word": 6,
+     "clip_from": 11.0,
+     "why": "Further beats scroll by for review before anything renders"
+    }
+   ]
+  },
+  {
+   "beat": 5,
+   "search": [
+    "video rendering",
+    "vertical and wide video",
+    "9:16 16:9"
+   ],
+   "emphasis": [
+    "Remotion",
+    "layout:",
+    "wide."
+   ],
+   "shots": [
+    {
+     "clip": "renders",
+     "at_word": 0,
+     "clip_from": 5.0,
+     "why": "Same short plays in wide and vertical formats from one layout"
+    }
+   ]
+  },
+  {
+   "beat": 6,
+   "search": [
+    "quality check",
+    "loudness meter",
+    "failed check report"
+   ],
+   "emphasis": [
+    "QA",
+    "loudness,",
+    "nothing."
+   ],
+   "shots": [
+    {
+     "clip": "site-qa",
+     "at_word": 0,
+     "clip_from": 2.0,
+     "why": "Checks table with loudness, silence and captions measured"
+    },
+    {
+     "clip": "terminal-fail",
+     "at_word": 15,
+     "clip_from": 2.2,
+     "why": "Failed QA report in red, nothing published"
+    }
+   ]
+  },
+  {
+   "beat": 7,
+   "search": [
+    "final title",
+    "video output",
+    "script to video"
+   ],
+   "emphasis": [
+    "voicecut.",
+    "video"
+   ],
+   "shots": [
+    {
+     "clip": "script",
+     "at_word": 0,
+     "clip_from": 11.1,
+     "why": "Last beat highlighted in the script as a closing image"
+    }
+   ]
+  }
+ ],
+ "fixes": []
+}

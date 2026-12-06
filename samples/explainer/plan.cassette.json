@@ -1,0 +1,258 @@
+{
+ "exchanges": [
+  {
+   "request_sha256": "ef2c142b18d17ad20335d969e9472db604dd4f2f671077bee4943c0afd51d1c4",
+   "request": {
+    "model": "claude-sonnet-5-5",
+    "max_tokens": 16000,
+    "system": "You plan the b-roll for a short narrated video. The narration is already recorded; you see every word with the second it is spoken. You do not write or change narration.\n\nFor each beat, return:\n- search: 2 to 4 short b-roll search terms for what the beat is about (what an editor would type into a stock library). They are stored with the plan even when the footage comes from the local library.\n- emphasis: 1 to 3 single words from that beat (one word per item, copied as written) that carry its meaning: a number, a product feature, the key noun. They are highlighted in the captions. At most one per sentence unless the sentence lists numbers.\n- shots: the clips that play under the beat, in order. Each shot starts on a word: at_word is that word's index in the beat (the first shot is at_word 0). Cut where the narration moves to something new that a different clip shows better; otherwise hold one clip. Every shot must last at least 1.2 seconds. clip_from is the second in the clip to start from: choose it so the moment the library describes is on screen while the words about it are spoken, and so clip_from plus the shot's length is no more than the clip's duration. why: one short line saying what the viewer sees and why it fits.\n\nRules:\n- Use only clip ids from the library. Pick footage that shows what the words say at that moment, using the library's descriptions and timed moments.\n- Prefer a phone clip when the narration is about mobile, and a desktop clip otherwise.\n- Do not show the same seconds of the same clip twice. Reusing a clip from a different point is fine.\n- Plan every beat, in order, once.",
+    "messages": [
+     {
+      "role": "user",
+      "content": "Video: How voicecut turns a script into a video\nStyle: Dark studio stage. Footage in a browser window or a phone, sentence captions on a plate, orange emphasis. Calm: hold a shot for 2.5 to 5 seconds and cut when the narration moves to a new thing.\n\nNARRATION (index:word@seconds from the beat's start)\n\nBeat 0 \"The script\" (8.1s)\n0:It@0.0 1:starts@0.1 2:with@0.3 3:a@0.6 4:markdown@0.7 5:script.@1.2 6:Each@2.3 7:heading@2.4 8:is@2.7 9:a@3.0 10:beat,@3.1 11:and@3.8 12:short@3.9 13:directions@4.1 14:add@4.6 15:a@5.0 16:headline,@5.0 17:a@6.0 18:lower@6.1 19:third,@6.3 20:or@7.0 21:hints@7.1 22:for@7.3 23:the@7.6 24:b-roll.@7.7\n\nBeat 1 \"The voice\" (7.5s)\n0:A@0.0 1:local@0.1 2:voice@0.3 3:reads@0.8 4:every@1.1 5:beat@1.4 6:on@1.7 7:the@1.9 8:laptop's@2.0 9:CPU,@2.7 10:with@3.5 11:no@3.5 12:key.@3.7 13:Each@4.7 14:beat@4.8 15:is@5.0 16:trimmed,@5.1 17:tightened,@5.9 18:leveled@6.8 19:and@6.9 20:cached.@7.2\n\nBeat 2 \"The timing\" (5.0s)\n0:Whisper@0.0 1:listens@0.3 2:back@0.6 3:and@1.0 4:times@1.2 5:every@1.4 6:word,@1.9 7:and@2.9 8:the@3.0 9:captions@3.1 10:keep@3.5 11:the@3.8 12:script's@4.0 13:own@4.4 14:spelling.@4.6\n\nBeat 3 \"The plan\" (9.1s)\non-screen headline: Claude plans. Code *checks.*\n0:Claude@0.0 1:picks@0.2 2:the@0.5 3:clip@0.7 4:for@0.8 5:every@1.1 6:shot@1.3 7:and@1.7 8:the@2.2 9:word@2.3 10:each@2.6 11:cut@2.9 12:lands@3.2 13:on.@3.5 14:Code@4.4 15:checks@4.6 16:that@5.0 17:plan@5.3 18:against@5.7 19:the@6.1 20:footage@6.3 21:and@6.7 22:the@6.9 23:timing,@7.0 24:and@7.9 25:sends@8.0 26:problems@8.2 27:back.@8.8\n\nBeat 4 \"The approval\" (5.3s)\n0:Then@0.0 1:a@0.1 2:person@0.2 3:reads@0.6 4:the@0.9 5:storyboard.@1.2 6:Nothing@2.6 7:renders@2.7 8:until@3.0 9:they@3.6 10:approve@3.8 11:that@4.1 12:exact@4.5 13:plan.@4.6\n\nBeat 5 \"The render\" (4.7s)\n0:Remotion@0.0 1:draws@0.4 2:both@0.7 3:formats@1.1 4:from@1.5 5:one@1.9 6:layout:@2.1 7:vertical@3.3 8:for@3.4 9:shorts,@3.7 10:and@4.4 11:wide.@4.4\n\nBeat 6 \"The QA\" (8.8s)\non-screen headline: It fails *before* a person sees it\n0:Before@0.0 1:anyone@0.2 2:watches@0.5 3:it,@1.0 4:QA@1.8 5:measures@2.0 6:the@2.4 7:loudness,@2.7 8:the@3.5 9:silences,@3.6 10:the@4.8 11:captions@4.8 12:and@5.3 13:every@5.6 14:clip.@5.9 15:A@6.8 16:render@6.8 17:that@7.0 18:fails@7.3 19:a@7.7 20:check@8.0 21:ships@8.2 22:nothing.@8.5\n\nBeat 7 \"The end\" (2.4s)\n0:That@0.0 1:is@0.1 2:voicecut.@0.3 3:Script@1.5 4:in,@1.5 5:video@1.9 6:out.@2.0\n\nLIBRARY\n\nscript (desktop, 1920x1080, 13.5s) This video's own script.md in an editor: front matter (title, preset, voice, library), then one '##' heading per beat with narration and '> text:' and '> lower:' directions. A highlight walks down the beats.\ntags: script, markdown, beats, headings, directions, editor\n  @0.0s the front matter at the top of the file\n  @0.8s the first beat, '## The script', and its '> lower:' line, highlighted\n  @5.3s the plan beat highlighted, with its '> text: Claude plans. Code checks.' line\n  @9.8s the QA beat highlighted\n  @11.3s the last beat highlighted\n\nterminal-make (desktop, 1920x1080, 8.5s) A terminal running 'voicecut make' on the Hearthwood sample: each beat voiced, then one line per step with its result: voice, align, plan, mix, render.\ntags: terminal, cli, voice, kokoro, cpu, cache, whisper, timing, words, mix, loudness\n  @0.3s the command 'voicecut make samples/hearthwood/script.md' is typed\n  @2.1s 'voice beat 1/5' to 'beat 5/5' print one by one\n  @4.2s 'voice 5 beats (5 synthesized, 0 cached) with kokoro:am_michael in 12.4s'\n  @4.6s 'align 95 words timed, 97% heard exactly'\n  @5.0s 'plan kept plan.json (claude, 39cd0552cc74)'\n  @5.5s 'mix -14.0 LUFS, true peak -2.7 dBTP'\n  @5.9s 'render 9x16, 16x9 in 132s'\n\nstoryboard (desktop, 1920x1080, 14.0s) The Hearthwood storyboard page: the narration of each beat with numbered cut points and orange emphasis words, a card with a frame from every planned shot (clip, start, length, why), then the next beats as the page scrolls.\ntags: storyboard, plan, claude, shots, cut points, emphasis, approval, review\n  @0.0s title, plan by Claude (claude-sonnet-5-5), planning cost $0.051, the plan hash, 'Approved by sample run'; beat 01 'Roast day' with numbered cut markers and three shot cards\n  @5.0s beat 02 'Labels': three label frames and the on-screen headline\n  @8.0s beat 03 'Product page' shot cards\n  @11.0s beat 04 'Selling more', then the heading of beat 05 'Phones'\n\nsent-back (desktop, 1920x1080, 7.0s) The bottom of the Hearthwood storyboard: 'Sent back to the planner', the five problems code found in Claude's first plan (a repeated clip range, shots under 1.2 seconds), then 'Corrected by code after planning: nothing' and the approve command.\ntags: checks, validation, repair, sent back, approve, person, hash\n  @0.0s the last beat, 'Phones', and its shot card\n  @2.5s 'Sent back to the planner': code found 5 problems in the first plan, e.g. 'shows home-roaster 2.4-7.1s, which beat 0 already showed', 'lasts 0.58s; shots must be at least 1.2s'\n  @4.5s 'Corrected by code after planning: nothing' and 'Approve this plan: voicecut approve ... --by'\n\nrenders (desktop, 1920x1080, 12.0s) The Hearthwood short playing in both formats at once, wide 16:9 on the left and vertical 9:16 on the right, from the same plan, with word-by-word captions.\ntags: render, remotion, 9:16, 16:9, vertical, wide, formats, captions, output\n  @0.0s the home page hero in both formats, caption 'so the home page starts at the drum.'\n  @4.0s the line-up of coffee bags in both layouts\n  @8.0s the label section, 'Every coffee gets a code', with the vertical cut's own headline\n  @11.0s the Colombia label in both formats\n\nterminal-fail (desktop, 1920x1080, 8.0s) A terminal replaying the real QA report of the first Dew Theory render: 'QA 9x16: FAILED', two red FAIL lines (a phone clip stretched 1.51x, past the 1.5x limit), the passing checks, then 'QA failed: nothing was published.'\ntags: qa, failure, fail, resolution, stretched, nothing published, check\n  @0.3s 'voicecut render samples/dew-theory/script.md' is typed\n  @2.2s 'QA 9x16: FAILED' in red\n  @3.1s 'FAIL resolution mobile-home (780x1688) is stretched 1.51x; the limit is 1.5x'\n  @3.7s loudness, silence, bed and voice checks pass\n  @5.2s 'QA failed: nothing was published. Fix the reasons above and render again.'\n\nsite-qa (desktop, 1920x1080, 9.0s) The QA section of the voicecut site: 'Renders that fail a check never reach a person', a table of every check (loudness, silence, bed, captions, resolution, file) with the measured numbers for both samples, scrolling to the story of the failed render and the seven seeded faults.\ntags: qa, loudness, silence, captions, safe zone, measured, table, report\n  @0.0s the heading 'Renders that fail a check never reach a person'\n  @2.0s the checks table: -14.0 LUFS, no silence over 0.6 s, bed 16.7 dB under, caption pages, worst stretch\n  @6.5s the failed Dew Theory render and the list of seven seeded faults"
+     }
+    ],
+    "output_config": {
+     "effort": "medium",
+     "format": {
+      "type": "json_schema",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "beats": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "beat": {
+            "type": "integer"
+           },
+           "search": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "emphasis": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "shots": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "clip": {
+               "type": "string"
+              },
+              "at_word": {
+               "type": "integer"
+              },
+              "clip_from": {
+               "type": "number"
+              },
+              "why": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "clip",
+              "at_word",
+              "clip_from",
+              "why"
+             ],
+             "additionalProperties": false
+            }
+           }
+          },
+          "required": [
+           "beat",
+           "search",
+           "emphasis",
+           "shots"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       "required": [
+        "beats"
+       ],
+       "additionalProperties": false
+      }
+     }
+    }
+   },
+   "response": {
+    "id": "msg_011Chm8FXiPRt4b1jNGoE7Mi",
+    "container": null,
+    "content": [
+     {
+      "text": "{\"beats\":[{\"beat\":0,\"search\":[\"markdown script editor\",\"writing script\",\"headings in code editor\"],\"emphasis\":[\"markdown\",\"heading\",\"b-roll.\"],\"shots\":[{\"clip\":\"script\",\"at_word\":0,\"clip_from\":0.0,\"why\":\"Editor shows the script front matter as the video starts with a markdown script\"},{\"clip\":\"script\",\"at_word\":6,\"clip_from\":5.3,\"why\":\"Highlighted beat heading with its direction lines while headings and directions are described\"}]},{\"beat\":1,\"search\":[\"terminal command\",\"text to speech\",\"laptop CPU\"],\"emphasis\":[\"voice\",\"CPU,\",\"cached.\"],\"shots\":[{\"clip\":\"terminal-make\",\"at_word\":0,\"clip_from\":0.3,\"why\":\"Command typed and beats voiced one by one, locally\"},{\"clip\":\"terminal-make\",\"at_word\":13,\"clip_from\":5.0,\"why\":\"Plan and mix lines show beats leveled and cached\"}]},{\"beat\":2,\"search\":[\"speech transcription\",\"word timing\",\"captions\"],\"emphasis\":[\"Whisper\",\"word,\",\"spelling.\"],\"shots\":[{\"clip\":\"terminal-make\",\"at_word\":0,\"clip_from\":4.6,\"why\":\"Align line shows 95 words timed, as Whisper times every word\"}]},{\"beat\":3,\"search\":[\"AI planning\",\"storyboard shots\",\"code validation\"],\"emphasis\":[\"Claude\",\"checks\",\"timing,\"],\"shots\":[{\"clip\":\"script\",\"at_word\":0,\"clip_from\":5.3,\"why\":\"Plan beat highlighted with 'Claude plans. Code checks.' line\"},{\"clip\":\"storyboard\",\"at_word\":7,\"clip_from\":0.0,\"why\":\"Shot cards with cut markers show the planned clip and cut words\"},{\"clip\":\"sent-back\",\"at_word\":14,\"clip_from\":2.5,\"why\":\"Problems found by code are sent back to the planner\"}]},{\"beat\":4,\"search\":[\"reviewing storyboard\",\"approve plan\",\"person reading screen\"],\"emphasis\":[\"storyboard.\",\"approve\"],\"shots\":[{\"clip\":\"storyboard\",\"at_word\":0,\"clip_from\":5.0,\"why\":\"The storyboard page a person reads, beat by beat\"},{\"clip\":\"sent-back\",\"at_word\":6,\"clip_from\":4.5,\"why\":\"Approve command shows nothing renders until approval\"}]},{\"beat\":5,\"search\":[\"video rendering\",\"vertical and wide video\",\"9:16 16:9\"],\"emphasis\":[\"Remotion\",\"layout:\",\"wide.\"],\"shots\":[{\"clip\":\"renders\",\"at_word\":0,\"clip_from\":0.0,\"why\":\"Same short plays in wide and vertical formats from one layout\"}]},{\"beat\":6,\"search\":[\"quality check\",\"loudness meter\",\"failed check report\"],\"emphasis\":[\"QA\",\"loudness,\",\"nothing.\"],\"shots\":[{\"clip\":\"site-qa\",\"at_word\":0,\"clip_from\":2.0,\"why\":\"Checks table with loudness, silence and captions measured\"},{\"clip\":\"terminal-fail\",\"at_word\":15,\"clip_from\":2.2,\"why\":\"Failed QA report in red, nothing published\"}]},{\"beat\":7,\"search\":[\"final title\",\"video output\",\"script to video\"],\"emphasis\":[\"voicecut.\",\"video\"],\"shots\":[{\"clip\":\"renders\",\"at_word\":0,\"clip_from\":8.0,\"why\":\"Finished vertical and wide cut as closing image\"}]}]}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4529,
+     "output_tokens": 1145,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   },
+   "cost_usd": 0.020508
+  },
+  {
+   "request_sha256": "8e8003429752da491f0cbdefb020de0731e1a4295aeaa329c744602f62783920",
+   "request": {
+    "model": "claude-sonnet-5-5",
+    "max_tokens": 16000,
+    "system": "You plan the b-roll for a short narrated video. The narration is already recorded; you see every word with the second it is spoken. You do not write or change narration.\n\nFor each beat, return:\n- search: 2 to 4 short b-roll search terms for what the beat is about (what an editor would type into a stock library). They are stored with the plan even when the footage comes from the local library.\n- emphasis: 1 to 3 single words from that beat (one word per item, copied as written) that carry its meaning: a number, a product feature, the key noun. They are highlighted in the captions. At most one per sentence unless the sentence lists numbers.\n- shots: the clips that play under the beat, in order. Each shot starts on a word: at_word is that word's index in the beat (the first shot is at_word 0). Cut where the narration moves to something new that a different clip shows better; otherwise hold one clip. Every shot must last at least 1.2 seconds. clip_from is the second in the clip to start from: choose it so the moment the library describes is on screen while the words about it are spoken, and so clip_from plus the shot's length is no more than the clip's duration. why: one short line saying what the viewer sees and why it fits.\n\nRules:\n- Use only clip ids from the library. Pick footage that shows what the words say at that moment, using the library's descriptions and timed moments.\n- Prefer a phone clip when the narration is about mobile, and a desktop clip otherwise.\n- Do not show the same seconds of the same clip twice. Reusing a clip from a different point is fine.\n- Plan every beat, in order, once.",
+    "messages": [
+     {
+      "role": "user",
+      "content": "Video: How voicecut turns a script into a video\nStyle: Dark studio stage. Footage in a browser window or a phone, sentence captions on a plate, orange emphasis. Calm: hold a shot for 2.5 to 5 seconds and cut when the narration moves to a new thing.\n\nNARRATION (index:word@seconds from the beat's start)\n\nBeat 0 \"The script\" (8.1s)\n0:It@0.0 1:starts@0.1 2:with@0.3 3:a@0.6 4:markdown@0.7 5:script.@1.2 6:Each@2.3 7:heading@2.4 8:is@2.7 9:a@3.0 10:beat,@3.1 11:and@3.8 12:short@3.9 13:directions@4.1 14:add@4.6 15:a@5.0 16:headline,@5.0 17:a@6.0 18:lower@6.1 19:third,@6.3 20:or@7.0 21:hints@7.1 22:for@7.3 23:the@7.6 24:b-roll.@7.7\n\nBeat 1 \"The voice\" (7.5s)\n0:A@0.0 1:local@0.1 2:voice@0.3 3:reads@0.8 4:every@1.1 5:beat@1.4 6:on@1.7 7:the@1.9 8:laptop's@2.0 9:CPU,@2.7 10:with@3.5 11:no@3.5 12:key.@3.7 13:Each@4.7 14:beat@4.8 15:is@5.0 16:trimmed,@5.1 17:tightened,@5.9 18:leveled@6.8 19:and@6.9 20:cached.@7.2\n\nBeat 2 \"The timing\" (5.0s)\n0:Whisper@0.0 1:listens@0.3 2:back@0.6 3:and@1.0 4:times@1.2 5:every@1.4 6:word,@1.9 7:and@2.9 8:the@3.0 9:captions@3.1 10:keep@3.5 11:the@3.8 12:script's@4.0 13:own@4.4 14:spelling.@4.6\n\nBeat 3 \"The plan\" (9.1s)\non-screen headline: Claude plans. Code *checks.*\n0:Claude@0.0 1:picks@0.2 2:the@0.5 3:clip@0.7 4:for@0.8 5:every@1.1 6:shot@1.3 7:and@1.7 8:the@2.2 9:word@2.3 10:each@2.6 11:cut@2.9 12:lands@3.2 13:on.@3.5 14:Code@4.4 15:checks@4.6 16:that@5.0 17:plan@5.3 18:against@5.7 19:the@6.1 20:footage@6.3 21:and@6.7 22:the@6.9 23:timing,@7.0 24:and@7.9 25:sends@8.0 26:problems@8.2 27:back.@8.8\n\nBeat 4 \"The approval\" (5.3s)\n0:Then@0.0 1:a@0.1 2:person@0.2 3:reads@0.6 4:the@0.9 5:storyboard.@1.2 6:Nothing@2.6 7:renders@2.7 8:until@3.0 9:they@3.6 10:approve@3.8 11:that@4.1 12:exact@4.5 13:plan.@4.6\n\nBeat 5 \"The render\" (4.7s)\n0:Remotion@0.0 1:draws@0.4 2:both@0.7 3:formats@1.1 4:from@1.5 5:one@1.9 6:layout:@2.1 7:vertical@3.3 8:for@3.4 9:shorts,@3.7 10:and@4.4 11:wide.@4.4\n\nBeat 6 \"The QA\" (8.8s)\non-screen headline: It fails *before* a person sees it\n0:Before@0.0 1:anyone@0.2 2:watches@0.5 3:it,@1.0 4:QA@1.8 5:measures@2.0 6:the@2.4 7:loudness,@2.7 8:the@3.5 9:silences,@3.6 10:the@4.8 11:captions@4.8 12:and@5.3 13:every@5.6 14:clip.@5.9 15:A@6.8 16:render@6.8 17:that@7.0 18:fails@7.3 19:a@7.7 20:check@8.0 21:ships@8.2 22:nothing.@8.5\n\nBeat 7 \"The end\" (2.4s)\n0:That@0.0 1:is@0.1 2:voicecut.@0.3 3:Script@1.5 4:in,@1.5 5:video@1.9 6:out.@2.0\n\nLIBRARY\n\nscript (desktop, 1920x1080, 13.5s) This video's own script.md in an editor: front matter (title, preset, voice, library), then one '##' heading per beat with narration and '> text:' and '> lower:' directions. A highlight walks down the beats.\ntags: script, markdown, beats, headings, directions, editor\n  @0.0s the front matter at the top of the file\n  @0.8s the first beat, '## The script', and its '> lower:' line, highlighted\n  @5.3s the plan beat highlighted, with its '> text: Claude plans. Code checks.' line\n  @9.8s the QA beat highlighted\n  @11.3s the last beat highlighted\n\nterminal-make (desktop, 1920x1080, 8.5s) A terminal running 'voicecut make' on the Hearthwood sample: each beat voiced, then one line per step with its result: voice, align, plan, mix, render.\ntags: terminal, cli, voice, kokoro, cpu, cache, whisper, timing, words, mix, loudness\n  @0.3s the command 'voicecut make samples/hearthwood/script.md' is typed\n  @2.1s 'voice beat 1/5' to 'beat 5/5' print one by one\n  @4.2s 'voice 5 beats (5 synthesized, 0 cached) with kokoro:am_michael in 12.4s'\n  @4.6s 'align 95 words timed, 97% heard exactly'\n  @5.0s 'plan kept plan.json (claude, 39cd0552cc74)'\n  @5.5s 'mix -14.0 LUFS, true peak -2.7 dBTP'\n  @5.9s 'render 9x16, 16x9 in 132s'\n\nstoryboard (desktop, 1920x1080, 14.0s) The Hearthwood storyboard page: the narration of each beat with numbered cut points and orange emphasis words, a card with a frame from every planned shot (clip, start, length, why), then the next beats as the page scrolls.\ntags: storyboard, plan, claude, shots, cut points, emphasis, approval, review\n  @0.0s title, plan by Claude (claude-sonnet-5-5), planning cost $0.051, the plan hash, 'Approved by sample run'; beat 01 'Roast day' with numbered cut markers and three shot cards\n  @5.0s beat 02 'Labels': three label frames and the on-screen headline\n  @8.0s beat 03 'Product page' shot cards\n  @11.0s beat 04 'Selling more', then the heading of beat 05 'Phones'\n\nsent-back (desktop, 1920x1080, 7.0s) The bottom of the Hearthwood storyboard: 'Sent back to the planner', the five problems code found in Claude's first plan (a repeated clip range, shots under 1.2 seconds), then 'Corrected by code after planning: nothing' and the approve command.\ntags: checks, validation, repair, sent back, approve, person, hash\n  @0.0s the last beat, 'Phones', and its shot card\n  @2.5s 'Sent back to the planner': code found 5 problems in the first plan, e.g. 'shows home-roaster 2.4-7.1s, which beat 0 already showed', 'lasts 0.58s; shots must be at least 1.2s'\n  @4.5s 'Corrected by code after planning: nothing' and 'Approve this plan: voicecut approve ... --by'\n\nrenders (desktop, 1920x1080, 12.0s) The Hearthwood short playing in both formats at once, wide 16:9 on the left and vertical 9:16 on the right, from the same plan, with word-by-word captions.\ntags: render, remotion, 9:16, 16:9, vertical, wide, formats, captions, output\n  @0.0s the home page hero in both formats, caption 'so the home page starts at the drum.'\n  @4.0s the line-up of coffee bags in both layouts\n  @8.0s the label section, 'Every coffee gets a code', with the vertical cut's own headline\n  @11.0s the Colombia label in both formats\n\nterminal-fail (desktop, 1920x1080, 8.0s) A terminal replaying the real QA report of the first Dew Theory render: 'QA 9x16: FAILED', two red FAIL lines (a phone clip stretched 1.51x, past the 1.5x limit), the passing checks, then 'QA failed: nothing was published.'\ntags: qa, failure, fail, resolution, stretched, nothing published, check\n  @0.3s 'voicecut render samples/dew-theory/script.md' is typed\n  @2.2s 'QA 9x16: FAILED' in red\n  @3.1s 'FAIL resolution mobile-home (780x1688) is stretched 1.51x; the limit is 1.5x'\n  @3.7s loudness, silence, bed and voice checks pass\n  @5.2s 'QA failed: nothing was published. Fix the reasons above and render again.'\n\nsite-qa (desktop, 1920x1080, 9.0s) The QA section of the voicecut site: 'Renders that fail a check never reach a person', a table of every check (loudness, silence, bed, captions, resolution, file) with the measured numbers for both samples, scrolling to the story of the failed render and the seven seeded faults.\ntags: qa, loudness, silence, captions, safe zone, measured, table, report\n  @0.0s the heading 'Renders that fail a check never reach a person'\n  @2.0s the checks table: -14.0 LUFS, no silence over 0.6 s, bed 16.7 dB under, caption pages, worst stretch\n  @6.5s the failed Dew Theory render and the list of seven seeded faults"
+     },
+     {
+      "role": "assistant",
+      "content": "{\"beats\":[{\"beat\":0,\"search\":[\"markdown script editor\",\"writing script\",\"headings in code editor\"],\"emphasis\":[\"markdown\",\"heading\",\"b-roll.\"],\"shots\":[{\"clip\":\"script\",\"at_word\":0,\"clip_from\":0.0,\"why\":\"Editor shows the script front matter as the video starts with a markdown script\"},{\"clip\":\"script\",\"at_word\":6,\"clip_from\":5.3,\"why\":\"Highlighted beat heading with its direction lines while headings and directions are described\"}]},{\"beat\":1,\"search\":[\"terminal command\",\"text to speech\",\"laptop CPU\"],\"emphasis\":[\"voice\",\"CPU,\",\"cached.\"],\"shots\":[{\"clip\":\"terminal-make\",\"at_word\":0,\"clip_from\":0.3,\"why\":\"Command typed and beats voiced one by one, locally\"},{\"clip\":\"terminal-make\",\"at_word\":13,\"clip_from\":5.0,\"why\":\"Plan and mix lines show beats leveled and cached\"}]},{\"beat\":2,\"search\":[\"speech transcription\",\"word timing\",\"captions\"],\"emphasis\":[\"Whisper\",\"word,\",\"spelling.\"],\"shots\":[{\"clip\":\"terminal-make\",\"at_word\":0,\"clip_from\":4.6,\"why\":\"Align line shows 95 words timed, as Whisper times every word\"}]},{\"beat\":3,\"search\":[\"AI planning\",\"storyboard shots\",\"code validation\"],\"emphasis\":[\"Claude\",\"checks\",\"timing,\"],\"shots\":[{\"clip\":\"script\",\"at_word\":0,\"clip_from\":5.3,\"why\":\"Plan beat highlighted with 'Claude plans. Code checks.' line\"},{\"clip\":\"storyboard\",\"at_word\":7,\"clip_from\":0.0,\"why\":\"Shot cards with cut markers show the planned clip and cut words\"},{\"clip\":\"sent-back\",\"at_word\":14,\"clip_from\":2.5,\"why\":\"Problems found by code are sent back to the planner\"}]},{\"beat\":4,\"search\":[\"reviewing storyboard\",\"approve plan\",\"person reading screen\"],\"emphasis\":[\"storyboard.\",\"approve\"],\"shots\":[{\"clip\":\"storyboard\",\"at_word\":0,\"clip_from\":5.0,\"why\":\"The storyboard page a person reads, beat by beat\"},{\"clip\":\"sent-back\",\"at_word\":6,\"clip_from\":4.5,\"why\":\"Approve command shows nothing renders until approval\"}]},{\"beat\":5,\"search\":[\"video rendering\",\"vertical and wide video\",\"9:16 16:9\"],\"emphasis\":[\"Remotion\",\"layout:\",\"wide.\"],\"shots\":[{\"clip\":\"renders\",\"at_word\":0,\"clip_from\":0.0,\"why\":\"Same short plays in wide and vertical formats from one layout\"}]},{\"beat\":6,\"search\":[\"quality check\",\"loudness meter\",\"failed check report\"],\"emphasis\":[\"QA\",\"loudness,\",\"nothing.\"],\"shots\":[{\"clip\":\"site-qa\",\"at_word\":0,\"clip_from\":2.0,\"why\":\"Checks table with loudness, silence and captions measured\"},{\"clip\":\"terminal-fail\",\"at_word\":15,\"clip_from\":2.2,\"why\":\"Failed QA report in red, nothing published\"}]},{\"beat\":7,\"search\":[\"final title\",\"video output\",\"script to video\"],\"emphasis\":[\"voicecut.\",\"video\"],\"shots\":[{\"clip\":\"renders\",\"at_word\":0,\"clip_from\":8.0,\"why\":\"Finished vertical and wide cut as closing image\"}]}]}"
+     },
+     {
+      "role": "user",
+      "content": "These problems were found by checking your plan against the library and the timings. Fix them and return the whole plan again:\n- beat 2 shot 1: terminal-make is 8.5s long, so a 5.0s shot cannot start at 4.6s (latest start 3.5s)\n- beat 2 shot 1: shows terminal-make 4.6-9.6s, which beat 1 already showed (0.3-5.0s)\n- beat 3 shot 1: shows script 5.3-7.0s, which beat 0 already showed (5.3-11.1s)\n- beat 3 shot 3: sent-back is 7.0s long, so a 4.7s shot cannot start at 2.5s (latest start 2.3s)\n- beat 4 shot 2: sent-back is 7.0s long, so a 2.6s shot cannot start at 4.5s (latest start 4.4s)\n- beat 4 shot 2: shows sent-back 4.5-7.1s, which beat 3 already showed (2.5-7.2s)"
+     }
+    ],
+    "output_config": {
+     "effort": "medium",
+     "format": {
+      "type": "json_schema",
+      "schema": {
+       "type": "object",
+       "properties": {
+        "beats": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "beat": {
+            "type": "integer"
+           },
+           "search": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "emphasis": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "shots": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "clip": {
+               "type": "string"
+              },
+              "at_word": {
+               "type": "integer"
+              },
+              "clip_from": {
+               "type": "number"
+              },
+              "why": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "clip",
+              "at_word",
+              "clip_from",
+              "why"
+             ],
+             "additionalProperties": false
+            }
+           }
+          },
+          "required": [
+           "beat",
+           "search",
+           "emphasis",
+           "shots"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       "required": [
+        "beats"
+       ],
+       "additionalProperties": false
+      }
+     }
+    }
+   },
+   "response": {
+    "id": "msg_011Chm8G6CzkQtP9reZRC5Zk",
+    "container": null,
+    "content": [
+     {
+      "signature": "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",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "text": "{\"beats\":[{\"beat\":0,\"search\":[\"markdown script editor\",\"writing script\",\"headings in code editor\"],\"emphasis\":[\"markdown\",\"heading\",\"b-roll.\"],\"shots\":[{\"clip\":\"script\",\"at_word\":0,\"clip_from\":0.0,\"why\":\"Editor shows the script front matter as the video starts with a markdown script\"},{\"clip\":\"script\",\"at_word\":6,\"clip_from\":2.3,\"why\":\"Beat headings and directions highlighted as they are described\"}]},{\"beat\":1,\"search\":[\"terminal command\",\"text to speech\",\"laptop CPU\"],\"emphasis\":[\"voice\",\"CPU,\",\"cached.\"],\"shots\":[{\"clip\":\"terminal-make\",\"at_word\":0,\"clip_from\":0.3,\"why\":\"Command typed and beats voiced one by one, locally\"},{\"clip\":\"terminal-make\",\"at_word\":13,\"clip_from\":5.0,\"why\":\"Mix and render lines show beats leveled and finished\"}]},{\"beat\":2,\"search\":[\"speech transcription\",\"word timing\",\"captions\"],\"emphasis\":[\"Whisper\",\"word,\",\"spelling.\"],\"shots\":[{\"clip\":\"renders\",\"at_word\":0,\"clip_from\":0.0,\"why\":\"Word-by-word captions playing in sync with the narration\"}]},{\"beat\":3,\"search\":[\"AI planning\",\"storyboard shots\",\"code validation\"],\"emphasis\":[\"Claude\",\"checks\",\"timing,\"],\"shots\":[{\"clip\":\"storyboard\",\"at_word\":0,\"clip_from\":0.0,\"why\":\"Plan by Claude with cut markers and shot cards\"},{\"clip\":\"sent-back\",\"at_word\":14,\"clip_from\":0.0,\"why\":\"Code checks the plan and sends problems back to the planner\"}]},{\"beat\":4,\"search\":[\"reviewing storyboard\",\"approve plan\",\"person reading screen\"],\"emphasis\":[\"storyboard.\",\"approve\"],\"shots\":[{\"clip\":\"storyboard\",\"at_word\":0,\"clip_from\":5.0,\"why\":\"The storyboard page a person reads, beat by beat\"},{\"clip\":\"storyboard\",\"at_word\":6,\"clip_from\":11.0,\"why\":\"Further beats scroll by for review before anything renders\"}]},{\"beat\":5,\"search\":[\"video rendering\",\"vertical and wide video\",\"9:16 16:9\"],\"emphasis\":[\"Remotion\",\"layout:\",\"wide.\"],\"shots\":[{\"clip\":\"renders\",\"at_word\":0,\"clip_from\":5.0,\"why\":\"Same short plays in wide and vertical formats from one layout\"}]},{\"beat\":6,\"search\":[\"quality check\",\"loudness meter\",\"failed check report\"],\"emphasis\":[\"QA\",\"loudness,\",\"nothing.\"],\"shots\":[{\"clip\":\"site-qa\",\"at_word\":0,\"clip_from\":2.0,\"why\":\"Checks table with loudness, silence and captions measured\"},{\"clip\":\"terminal-fail\",\"at_word\":15,\"clip_from\":2.2,\"why\":\"Failed QA report in red, nothing published\"}]},{\"beat\":7,\"search\":[\"final title\",\"video output\",\"script to video\"],\"emphasis\":[\"voicecut.\",\"video\"],\"shots\":[{\"clip\":\"script\",\"at_word\":0,\"clip_from\":11.1,\"why\":\"Last beat highlighted in the script as a closing image\"}]}]}",
+      "type": "text"
+     }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-5-5",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 6007,
+     "output_tokens": 4357,
+     "output_tokens_details": {
+      "thinking_tokens": 3280
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    }
+   },
+   "cost_usd": 0.055584
+  }
+ ],
+ "total_cost_usd": 0.076092
+}

@@ -49,7 +49,7 @@ def test_check_names_every_problem_and_repair_fixes_them(project: Path) -> None:
     assert check_plan(beats, job.script, job.library, words, 1.2) == []
 
 
-@pytest.mark.parametrize("name", ["hearthwood", "dew-theory"])
+@pytest.mark.parametrize("name", ["hearthwood", "dew-theory", "explainer"])
 def test_recorded_claude_plans_replay_exactly(name: str) -> None:
     """The committed cassette must still match the request this code builds from the recorded timings."""
     job = Job(SAMPLES / name / "script.md")
