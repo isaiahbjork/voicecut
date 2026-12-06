@@ -153,7 +153,7 @@ On an Apple-silicon laptop. Voice and word timing are from a cold run, every bea
 | Words heard exactly | 97% | 100% | 99% |
 | Plan, Claude Sonnet 5.5 (recorded) | $0.052, 2 calls, 8,933 in / 3,410 out | $0.042, 2 calls, 7,847 in / 2,618 out | $0.115, 2 calls, 11,159 in / 9,289 out |
 | Shots on screen | 8 | 11 | 11 |
-| Render | 245 s, 9:16 + 16:9 | 277 s, 9:16 + 16:9 | 91 s, 16:9 |
+| Render | 161 s, 9:16 + 16:9 | 117 s, 9:16 + 16:9 | 82 s, 16:9 |
 
 The numbers come from each sample's `run.json`, the QA reports and the cassettes; [`scripts/build_site.py`](scripts/build_site.py) builds the Pages site from the same files.
 

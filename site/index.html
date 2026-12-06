@@ -104,11 +104,12 @@ footer .links{display:flex;gap:22px;font:13px Mono,ui-monospace,monospace}
 <tr><th>Bed</th><td class='what'>How far the music sits under the voice while it speaks (target 16 dB)</td><td>16.7 dB under</td><td>16.2 dB under</td></tr>
 <tr><th>Captions</th><td class='what'>Every page inside the safe zone, no two on screen at once, none over a title</td><td>18 caption pages</td><td>47 caption pages</td></tr>
 <tr><th>Resolution</th><td class='what'>How far any clip is stretched at its tightest push (limit 1.5×)</td><td>worst 0.58× (9:16)</td><td>worst 1.47× (9:16)</td></tr>
+<tr><th>Footage</th><td class='what'>Every shot has clip left to its last frame, so nothing freezes</td><td>0.57 s to spare</td><td>0.31 s to spare</td></tr>
 <tr><th>File</th><td class='what'>Frame count, size and loudness of the finished MP4, after encoding</td><td>-14.1 LUFS in the file</td><td>-14.0 LUFS in the file</td></tr>
 </tbody></table></div>
-<div class="catch">The first Dew Theory render failed QA, and nothing was published: <code>mobile-home (780x1688) is stretched 1.51x in the full layout; the limit is 1.5x</code>. A phone recording 780 pixels wide, pushed in for motion, was too soft for a full-bleed 1080 frame. The bold preset's push came down from 6% to 4% and the render passed.</div>
-<p style="margin-top:28px">The test suite also seeds seven faults into a clean edit, and QA must catch each one with the right check:</p>
-<ul class="faults"><li>a caption pushed into the platform's caption area</li><li>two caption pages on screen at once</li><li>a caption on top of a lower third</li><li>a 640×360 clip stretched to fill a 9:16 frame</li><li>1.2 s of dead air in the narration</li><li>a mix 6 dB too quiet</li><li>a music bed only 5 dB under the voice</li></ul>
+<div class="catch">The first Dew Theory render failed QA, and nothing was published: <code>mobile-home (780x1688) is stretched 1.51x in the full layout; the limit is 1.5x</code>. A phone recording 780 pixels wide, pushed in for motion, was too soft for a full-bleed 1080 frame. The bold preset's push-in came down from 6% (9% on alternate shots) to 4% and the render passed.</div>
+<p style="margin-top:28px">The test suite also seeds eight faults into a clean edit, and QA must catch each one with the right check:</p>
+<ul class="faults"><li>a caption pushed into the platform's caption area</li><li>two caption pages on screen at once</li><li>a caption on top of a lower third</li><li>a 640×360 clip stretched to fill a 9:16 frame</li><li>a clip that runs out before its shot ends</li><li>1.2 s of dead air in the narration</li><li>a mix 6 dB too quiet</li><li>a music bed only 5 dB under the voice</li></ul>
 </section>
 <section><p class="k">The run, measured</p><h2>What these two videos took</h2>
 <p>On an Apple-silicon laptop. Voice and word timing are from a cold run, every beat voiced from scratch; render times are from the latest render, on a laptop busy with other work. Planning cost $0.09 in total for the two recorded Claude plans.</p>
@@ -119,8 +120,8 @@ footer .links{display:flex;gap:22px;font:13px Mono,ui-monospace,monospace}
 <tr><th>Word timing (faster-whisper)</th><td>17.3 s</td><td>26.1 s</td></tr>
 <tr><th>Plan (Claude Sonnet 5.5)</th><td>$0.052 · 2 calls · 8,933 in / 3,410 out</td><td>$0.042 · 2 calls · 7,847 in / 2,618 out</td></tr>
 <tr><th>Shots planned</th><td>9</td><td>12</td></tr>
-<tr><th>Mix and loudness</th><td>5.0 s</td><td>4.6 s</td></tr>
-<tr><th>Render, both formats (Remotion)</th><td>245 s</td><td>277 s</td></tr>
+<tr><th>Mix and loudness</th><td>1.6 s</td><td>1.5 s</td></tr>
+<tr><th>Render, both formats (Remotion)</th><td>161 s</td><td>117 s</td></tr>
 </tbody></table></div></section>
 <footer><div><img src="signature.svg" alt="Isaiah Bjorklund"><p>Built by Isaiah Bjorklund</p></div>
 <div class="links"><a href="https://github.com/isaiahbjork/voicecut">GitHub</a><a href="storyboards/dew-theory.html">Dew Theory storyboard</a><a href="https://isaiahbjork.com">isaiahbjork.com</a></div></footer>
