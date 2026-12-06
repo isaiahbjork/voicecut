@@ -66,9 +66,18 @@ def test_widths_come_from_the_font() -> None:
     assert abs(text_width("Hearthwood", font, 120) - 2 * text_width("Hearthwood", font, 60)) < 0.01
 
 
-def test_srt() -> None:
-    style = load_preset("studio").captions
-    pages = paginate(timed("Hello there. General idea."), style, FORMATS["16x9"], asset(style.font))
-    out = srt(pages)
-    assert out.startswith("1\n00:00:00,000 --> 00:00:")
-    assert "Hello there." in out and "2\n" in out
+def test_srt_is_one_cue_per_sentence_in_the_scripts_spelling() -> None:
+    out = srt(timed(SENTENCE))
+    cues = out.strip().split("\n\n")
+    assert len(cues) == 2
+    assert cues[0].startswith("1\n00:00:00,000 --> 00:00:")
+    first = cues[0].split("\n", 2)[2]
+    assert (
+        first.replace("\n", " ") == "Scroll, and the first bag rises out of the roaster with its roast date stamped on."
+    )
+    assert all(len(ln) <= 42 for ln in first.split("\n")) and first.count("\n") == 1  # two balanced lines
+
+
+def test_srt_starts_a_new_cue_at_each_beat() -> None:
+    out = srt(timed("No full stop here") + timed("next beat.", beat=1))
+    assert out.count(" --> ") == 2

@@ -246,7 +246,11 @@ def mark_emphasis(words: list[TimedWord], emphasis_by_beat: dict[int, list[str]]
     return out
 
 
-def srt(pages: list[Page], words_as_written: bool = True) -> str:
+def srt(words: list[TimedWord], line: int = 42) -> str:
+    """SubRip captions in the script's own spelling: one cue per sentence, split when a sentence would need
+    more than two lines of `line` characters. The on-screen pages can be uppercase or three words long;
+    a player's captions should read like the script."""
+
     def ts(t: float) -> str:
         ms = max(0, round(t * 1000))
         h, ms = divmod(ms, 3_600_000)
@@ -254,7 +258,26 @@ def srt(pages: list[Page], words_as_written: bool = True) -> str:
         s, ms = divmod(ms, 1000)
         return f"{h:02}:{m:02}:{s:02},{ms:03}"
 
-    blocks = []
-    for i, p in enumerate(pages, 1):
-        blocks.append(f"{i}\n{ts(p.start)} --> {ts(p.end)}\n{p.text}\n")
-    return "\n".join(blocks)
+    def two_lines(text: str) -> str:
+        if len(text) <= line:
+            return text
+        spaces = [i for i, ch in enumerate(text) if ch == " "]
+        mid = min(spaces, key=lambda i: abs(i - len(text) / 2))
+        return text[:mid] + "\n" + text[mid + 1 :]
+
+    cues: list[list[TimedWord]] = []
+    cur: list[TimedWord] = []
+    for w in words:
+        if cur and (w.beat != cur[-1].beat or len(" ".join(x.text for x in [*cur, w])) > 2 * line):
+            cues.append(cur)
+            cur = []
+        cur.append(w)
+        if w.text.endswith((".", "?", "!", '."', '?"', '!"')):
+            cues.append(cur)
+            cur = []
+    if cur:
+        cues.append(cur)
+    return "\n".join(
+        f"{i}\n{ts(c[0].start)} --> {ts(c[-1].end)}\n{two_lines(' '.join(x.text for x in c))}\n"
+        for i, c in enumerate(cues, 1)
+    )
