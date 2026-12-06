@@ -1,0 +1,62 @@
+{
+ "aspect": "9x16",
+ "ok": false,
+ "measured": {
+  "max_upscale": 1.509,
+  "lufs": -14.0,
+  "true_peak": -3.0,
+  "longest_silence": 0.0,
+  "bed_under_voice_db": 16.16,
+  "words_heard": 1.0
+ },
+ "checks": [
+  {
+   "name": "captions",
+   "status": "pass",
+   "detail": "45 caption pages: in the safe zone, no overlaps in time or space",
+   "at": null
+  },
+  {
+   "name": "titles",
+   "status": "pass",
+   "detail": "0 lower thirds and headlines inside the safe zone",
+   "at": null
+  },
+  {
+   "name": "resolution",
+   "status": "fail",
+   "detail": "mobile-home (780x1688) is stretched 1.51x in the full layout; the limit is 1.5x",
+   "at": 2.9
+  },
+  {
+   "name": "resolution",
+   "status": "fail",
+   "detail": "mobile-home (780x1688) is stretched 1.51x in the full layout; the limit is 1.5x",
+   "at": 28.83
+  },
+  {
+   "name": "loudness",
+   "status": "pass",
+   "detail": "-14.0 LUFS integrated, true peak -3.0 dBTP",
+   "at": null
+  },
+  {
+   "name": "silence",
+   "status": "pass",
+   "detail": "no silence over 0.6s between the first and last word",
+   "at": null
+  },
+  {
+   "name": "bed",
+   "status": "pass",
+   "detail": "bed sits 16.2 dB under the voice while it speaks (target 16.0 dB)",
+   "at": null
+  },
+  {
+   "name": "voice",
+   "status": "pass",
+   "detail": "the aligner heard 100% of the script's words exactly",
+   "at": null
+  }
+ ]
+}

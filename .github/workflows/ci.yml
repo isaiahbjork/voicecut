@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Lint, types and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: uv sync --locked
+      - run: uv run ruff format --check src tests scripts
+      - run: uv run ruff check src tests scripts
+      - run: uv run mypy src
+      - name: Unit tests, seeded QA faults, cassette replays
+        run: uv run pytest
+
+  render:
+    name: End to end through Remotion
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: render/package-lock.json
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libnss3 libgbm1 libxkbcommon0 libatk-bridge2.0-0 libcups2 libxcomposite1 libxdamage1 libxrandr2 libpango-1.0-0 libcairo2
+      - run: uv sync --locked
+      - run: npm ci --prefix render
+      - name: Typecheck the painter
+        working-directory: render
+        run: npx tsc --noEmit
+      - name: Chrome Headless Shell for Remotion
+        working-directory: render
+        run: npx remotion browser ensure
+      - name: Plan, approve, render, QA the file; and a render that fails QA ships nothing
+        run: uv run pytest -m e2e
+
+  samples:
+    name: Samples re-voiced with the real models still fit their approved plans and pass QA
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/voicecut
+          key: voicecut-models-kokoro-v1.0-whisper-base.en
+      - run: uv sync --locked
+      - run: uv run voicecut render samples/hearthwood/script.md --check-only
+      - run: uv run voicecut render samples/dew-theory/script.md --check-only
