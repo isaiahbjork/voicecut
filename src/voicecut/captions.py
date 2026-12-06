@@ -88,6 +88,9 @@ class Page:
         return "\n".join(" ".join(w.text for w in ln.words) for ln in self.lines)
 
 
+MARK_PAD = 6  # px the highlighter extends past a marked word on each side (render/src/parts/captions.tsx)
+
+
 @cache
 def _font(path: str) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(path, REF, layout_engine=ImageFont.Layout.BASIC)
@@ -110,6 +113,14 @@ def paginate(words: list[TimedWord], style: Captions, fmt: Format, font: Path) -
     def shown(w: TimedWord) -> str:
         return w.text.upper() if style.uppercase else w.text
 
+    def gap(a: PlacedWord, w: TimedWord, ww: float) -> float:
+        """The space between two words, plus room for what the renderer draws outside a word's advance: the
+        active word's pop (it scales about its centre) and the highlighter's 6 px pad around a marked word."""
+        g = space + (style.pop - 1) / 2 * max(a.w, ww)
+        if style.mark and (a.emphasis or w.emphasis):
+            g += MARK_PAD + 2
+        return g
+
     widths = [text_width(shown(w), font, size, style.tracking) for w in words]
     groups = [g for chunk in _chunks(words) for g in _break(chunk, widths, words, style, space, max_line)]
 
@@ -122,7 +133,7 @@ def paginate(words: list[TimedWord], style: Captions, fmt: Format, font: Path) -
             for w in pending:
                 ww = text_width(shown(w), font, size, style.tracking)
                 ln = lines[-1]
-                x = ln.width + (space if ln.words else 0.0)
+                x = ln.width + (gap(ln.words[-1], w, ww) if ln.words else 0.0)
                 if ln.words and x + ww > max_line:
                     if len(lines) == style.max_lines:
                         break

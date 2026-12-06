@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from voicecut.captions import FUNCTION_WORDS, TimedWord, paginate, srt, text_width
 from voicecut.config import FORMATS, asset, load_preset
 from voicecut.script import norm_word
@@ -81,3 +83,14 @@ def test_srt_is_one_cue_per_sentence_in_the_scripts_spelling() -> None:
 def test_srt_starts_a_new_cue_at_each_beat() -> None:
     out = srt(timed("No full stop here") + timed("next beat.", beat=1))
     assert out.count(" --> ") == 2
+
+
+def test_a_highlighted_word_keeps_its_space() -> None:
+    """The bold preset's highlighter and the active word's pop are drawn outside the word's advance width."""
+    style = load_preset("bold").captions
+    words = timed("bottle sells")
+    words[0] = replace(words[0], emphasis=True)
+    font = asset(style.font)
+    a, b = paginate(words, style, FORMATS["9x16"], font)[0].lines[0].words
+    space = text_width(" ", font, style.size["9x16"], style.tracking)
+    assert b.x - (a.x + a.w) >= space + 2 * 6  # wider than a plain space by the mark's pad on both sides

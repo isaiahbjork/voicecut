@@ -47,7 +47,7 @@ export const Captions: React.FC<{ captions: Caption[]; style: Style }> = ({ capt
                 textShadow: style.cap_outline && !marked ? outline(style.cap_outline) : undefined,
                 background: marked ? style.cap_mark ?? undefined : undefined,
                 borderRadius: marked ? 8 : 0,
-                boxShadow: marked ? `0 0 0 6px ${style.cap_mark}` : undefined,
+                boxShadow: marked ? `0 0 0 6px ${style.cap_mark}` : undefined, // MARK_PAD in captions.py
               }}
             >
               {w.text}
