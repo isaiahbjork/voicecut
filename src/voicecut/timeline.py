@@ -242,6 +242,9 @@ def build(
     shots: list[ShotT] = []
     for i, (a, b, cfrom, cid, why) in enumerate(runs):
         clip = lib.get(cid)
+        over = cfrom + (frames(b) - frames(a)) / FPS - clip.duration
+        if 0 < over <= 0.05:  # rounding to frames, within what the plan check allows: start that much earlier
+            cfrom = max(0.0, cfrom - over)
         layout = preset.layout[fmt.aspect][clip.kind]
         frame, media = media_geometry(layout, fmt, clip)
         push = (1.0, 1.0 + preset.push) if i % 2 == 0 else (1.0 + preset.push * 0.5, 1.0 + preset.push * 1.5)

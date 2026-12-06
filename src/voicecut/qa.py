@@ -137,7 +137,7 @@ def check_edit(tl: Timeline, preset: Preset, report: Report) -> None:
     for s in tl.shots:
         left = s.clip_duration - s.clip_from - sec(s.end - s.start)  # footage left when the shot ends
         spare = min(spare, left)
-        if left < -0.05:
+        if left < -0.001:
             report.add(
                 "footage",
                 "fail",
