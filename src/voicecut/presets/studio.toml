@@ -4,6 +4,7 @@ pace = "Calm: hold a shot for 2.5 to 5 seconds and cut when the narration moves 
 
 push = 0.05
 chrome = true
+backdrop = { "9x16" = "blur", "16x9" = "stage" }  # a desktop page fills a phone frame only a third of the way
 
 [theme]
 bg = "#111111"

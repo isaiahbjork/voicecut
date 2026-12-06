@@ -6,7 +6,7 @@ import tomllib
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from .errors import VoicecutError
 
@@ -135,6 +135,10 @@ class QaCfg(BaseModel):
     min_heard: float = 0.85  # share of script words the aligner heard exactly; below this is a warning
 
 
+Backdrop = Literal["stage", "blur"]
+_STAGE: Backdrop = "stage"
+
+
 def _default_layout() -> dict[str, dict[str, Layout]]:
     return {"9x16": {"desktop": "window", "mobile": "phone"}, "16x9": {"desktop": "window", "mobile": "phone"}}
 
@@ -152,8 +156,14 @@ class Preset(BaseModel):
     # how each kind of clip is framed, per format
     layout: dict[str, dict[str, Layout]] = Field(default_factory=lambda: _default_layout())
     push: float = Field(default=0.05, ge=0, le=0.3)  # slow push-in over each shot
-    backdrop: Literal["stage", "blur"] = "stage"  # behind framed footage: the dark stage, or the clip itself, blurred
+    # behind framed footage: the dark stage, or the clip itself, blurred. One value, or one per format.
+    backdrop: dict[str, Backdrop] = Field(default_factory=lambda: dict.fromkeys(("9x16", "16x9"), _STAGE))
     chrome: bool = True  # section label and progress line (16:9), and the signature when the script asks for it
+
+    @field_validator("backdrop", mode="before")
+    @classmethod
+    def _one_for_both(cls, v: object) -> object:
+        return {"9x16": v, "16x9": v} if isinstance(v, str) else v
 
 
 def load_preset(name_or_path: str) -> Preset:

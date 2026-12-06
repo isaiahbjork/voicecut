@@ -264,7 +264,7 @@ def build(
                 source=(clip.width, clip.height),
                 url=clip.info.url,
                 why=why,
-                backdrop=preset.backdrop == "blur" and layout != "full",
+                backdrop=preset.backdrop[fmt.aspect] == "blur" and layout != "full",
             )
         )
 
