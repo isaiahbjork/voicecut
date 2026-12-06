@@ -1,0 +1,40 @@
+name = "bold"
+description = "Full-bleed footage, three-word uppercase captions with the spoken word lit, for TikTok, Reels and Shorts."
+
+push = 0.06
+chrome = false
+
+[theme]
+bg = "#0b0b0c"
+accent = "#d7ff3c"
+grid = false
+glow = "rgba(215,255,60,0.06)"
+
+[captions]
+font = "fonts/BjorkGroteskDisplay-Bold-v3.woff2"
+weight = 700
+size = { "9x16" = 92, "16x9" = 76 }
+line_height = 1.0
+max_lines = 1
+max_words = 3
+uppercase = true
+tracking = -0.02
+color = "#ffffff"
+spoken = "#ffffff"
+active = "#d7ff3c"
+emphasis = "#d7ff3c"
+plate = ""
+outline = "rgba(0,0,0,0.85)"
+pad_x = 12
+pad_y = 8
+pop = 1.08
+anchor = { "9x16" = 0.62, "16x9" = 0.86 }
+
+[audio]
+bed = "beds/pulse-104.m4a"
+duck_db = 16
+open_db = 7
+
+[layout]
+"9x16" = { desktop = "card", mobile = "full" }
+"16x9" = { desktop = "full", mobile = "phone" }

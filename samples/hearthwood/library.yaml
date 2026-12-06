@@ -1,0 +1,84 @@
+# Screen recordings of the Hearthwood Coffee Shopify theme (our own build), one interaction per clip.
+clips:
+  - id: home-roaster
+    file: ../footage/hearthwood/home.mp4
+    url: isaiahbjork.github.io/hearthwood-coffee
+    about: Home page, scroll-driven. The hero sits beside the roasting drum, the scroll pulls into the roaster, the first bag rises with its roast date, then the coffee line-up.
+    moments:
+      - {at: 0.0, note: "hero headline 'Roasted Tuesday. Out the door Wednesday.' beside the 1968 roaster"}
+      - {at: 1.5, note: "scroll pulls into the roaster: 'First up this week: a washed Ethiopia from 2,000 metres'"}
+      - {at: 2.4, note: the first bag rises out of the drum}
+      - {at: 3.0, note: "a red roast-date stamp, TUESDAY DEC 8, lands on the bag"}
+      - {at: 4.4, note: "'On the roaster now': the five coffees as bags, each in its own colour"}
+      - {at: 6.6, note: "subscription section: 'Never run out on a Monday again'"}
+    tags: [home, hero, roaster, scroll, roast date, line-up]
+  - id: labels
+    file: ../footage/hearthwood/labels.mp4
+    url: isaiahbjork.github.io/hearthwood-coffee
+    about: "The label system section, 'Every mark on the bag means something'. Clicking through the codes swaps the label: each coffee has a code, a colour and the skyline of where it grows."
+    moments:
+      - {at: 0.0, note: ET 01 Ethiopia label in blue with its mountain skyline}
+      - {at: 1.6, note: KE 02 Kenya label in purple}
+      - {at: 3.4, note: CO 03 Colombia label in red}
+      - {at: 5.4, note: GT 04 Guatemala label in green}
+      - {at: 7.6, note: HW 05 Hearthside house blend in black}
+    tags: [labels, packaging, codes, colour, skyline, elevation data, brand]
+  - id: product
+    file: ../footage/hearthwood/product.mp4
+    url: isaiahbjork.github.io/hearthwood-coffee
+    about: Product page for the Kenya coffee, scrolling from the buy box down through photos, origin details and the roast profile.
+    moments:
+      - {at: 0.0, note: "buy box beside the bag: KE 02, $24, size, grind, add to bag, next roast date"}
+      - {at: 2.2, note: "photo grid: the bag with grapefruit and beans, an in-hand shot"}
+      - {at: 4.6, note: "origin, altitude, process and tasting notes"}
+      - {at: 6.0, note: the roast profile curve chart}
+      - {at: 8.8, note: "'Pairs well with': grinder, pour-over kit and mug as one-click add-ons"}
+    tags: [product page, buy box, origin, altitude, process, roast curve, upsell, add-ons]
+  - id: kit
+    file: ../footage/hearthwood/kit.mp4
+    url: isaiahbjork.github.io/hearthwood-coffee
+    about: "Pour-over kit section, 'Everything for a better morning cup.' Choosing a coffee swaps the bag in the kit photo to that coffee's colour; the kit is $64."
+    moments:
+      - {at: 0.0, note: the kit photo with the blue Ethiopia bag}
+      - {at: 2.0, note: choosing Kenya swaps the bag to purple}
+      - {at: 4.0, note: Guatemala in green}
+      - {at: 5.5, note: Hearthside in black}
+      - {at: 7.0, note: "Colombia in red, 'Add the kit to your bag' for $64"}
+    tags: [bundle, kit, pour-over, upsell, coffee chooser]
+  - id: story
+    file: ../footage/hearthwood/story.mp4
+    url: isaiahbjork.github.io/hearthwood-coffee
+    about: "The story section: 'Roasted in the mountains, twelve kilos at a time', with a roast curve chart drawing in. Short clip."
+    moments:
+      - {at: 1.0, note: "'Roasted in the mountains, twelve kilos at a time' and the chart drawing in"}
+    tags: [story, roastery, twelve kilos, small batch, chart]
+  - id: checkout
+    file: ../footage/hearthwood/checkout.mp4
+    url: Shopify checkout
+    about: "Add to bag on the Kenya page, the cart drawer with reward tiers and a mug offered as an add-on, then the Shopify checkout with a free sample and the two-bag saving."
+    moments:
+      - {at: 0.0, note: Kenya product page; the cursor clicks add to bag}
+      - {at: 4.0, note: "cart drawer: free shipping and free sample tiers, 'Goes with it' stoneware mug, two-bag saving"}
+      - {at: 7.2, note: "Shopify checkout: Roaster's Choice sample free, two-bag saving, total $72"}
+    tags: [cart, upsell, reward tiers, checkout, bundle, savings]
+  - id: mobile-home
+    file: ../footage/hearthwood/mobile-home.mp4
+    url: null
+    about: The home page on a phone, scrolling from the hero through the roaster sequence, the line-up and the subscription builder to the pour-over kit.
+    moments:
+      - {at: 0.0, note: "hero on a phone: 'Roasted Tuesday. Out the door Wednesday.'"}
+      - {at: 2.0, note: the roaster sequence with the bag rising}
+      - {at: 5.0, note: the line-up of bags}
+      - {at: 8.0, note: "subscription builder: coffee, size and grind, how often"}
+      - {at: 12.0, note: the pour-over kit section}
+    tags: [mobile, phone, home, subscription builder, responsive]
+  - id: mobile-product
+    file: ../footage/hearthwood/mobile-product.mp4
+    url: null
+    about: The Ethiopia product page on a phone, from the buy box through the label skyline and roast profile to a two-bag bundle offer.
+    moments:
+      - {at: 0.0, note: "buy box on a phone, roast-date stamp 'Tuesday, Dec 8'"}
+      - {at: 3.5, note: the label skyline and tasting details}
+      - {at: 6.5, note: the roast profile chart and 'Pairs well with' add-ons}
+      - {at: 10.5, note: "'Two bags, 10% off both' bundle with an Ethiopia and a Colombia bag"}
+    tags: [mobile, phone, product page, bundle, two bags]

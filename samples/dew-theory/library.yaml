@@ -1,0 +1,70 @@
+# Screen recordings of the Dew Theory Shopify theme (our own build), one interaction per clip.
+clips:
+  - id: hero-scan
+    file: ../footage/dew-theory/hero.mp4
+    url: isaiahbjork.github.io/dew-theory
+    about: "Home page hero: a transparent face-scan video of a woman turning her head, playing over a pale blue page beside the headline 'Skincare for skin that's had enough'."
+    moments:
+      - {at: 0.0, note: the face-scan video playing transparent beside the headline}
+      - {at: 6.0, note: the head turns to profile; the scan continues}
+    tags: [hero, face scan, video, transparent, headline]
+  - id: concerns
+    file: ../footage/dew-theory/concerns.mp4
+    url: isaiahbjork.github.io/dew-theory
+    about: The hero's tappable skin concerns. Tapping one leads into the shop filtered for that concern.
+    moments:
+      - {at: 0.0, note: the hero with concern tags around the face}
+      - {at: 8.8, note: "'For redness': the shop opens on products for that concern"}
+    tags: [concerns, tap, shop, redness, hero]
+  - id: quiz
+    file: ../footage/dew-theory/quiz.mp4
+    url: isaiahbjork.github.io/dew-theory
+    about: "The skin quiz, 'Six questions. Then a routine, not a sales pitch.' Each answer auto-advances to the next question; it ends on a routine priced as a set with 10% off."
+    moments:
+      - {at: 0.0, note: question one with its answers}
+      - {at: 3.0, note: an answer is picked and the quiz advances on its own}
+      - {at: 9.0, note: the later questions}
+      - {at: 12.5, note: "the result: a routine priced as a set, '10% off your first routine'"}
+    tags: [quiz, auto-advance, routine, set price]
+  - id: product
+    file: ../footage/dew-theory/product.mp4
+    url: isaiahbjork.github.io/dew-theory
+    about: Product page for the ceramide serum, a photo gallery of the bottle on tinted paper with texture macros, and the buy box.
+    moments:
+      - {at: 0.0, note: the serum packshot on its tinted paper beside the buy box}
+      - {at: 4.0, note: the gallery moves through texture and hand shots}
+    tags: [product page, gallery, packshot, serum, photography]
+  - id: routine
+    file: ../footage/dew-theory/routine.mp4
+    url: isaiahbjork.github.io/dew-theory
+    about: "Editorial home-page sections: 'Three steps. That's the whole theory.' with texture photos, then 'Bricks and mortar' about ceramides."
+    moments:
+      - {at: 0.0, note: "'Three steps. That's the whole theory.' with a cream texture macro"}
+      - {at: 3.6, note: "'Bricks and mortar' with the serum bottle"}
+    tags: [routine, three steps, editorial, texture, ceramides]
+  - id: checkout
+    file: ../footage/dew-theory/checkout.mp4
+    url: Shopify checkout
+    about: Adding the routine to the bag, the cart with reward tiers and a free gift, then the Shopify checkout.
+    moments:
+      - {at: 0.0, note: the routine added; the cart opens with reward tiers}
+      - {at: 5.0, note: the free gift unlocked in the cart}
+      - {at: 8.5, note: the Shopify checkout}
+    tags: [cart, free gift, reward tiers, upsell, checkout, bundle]
+  - id: mobile-home
+    file: ../footage/dew-theory/mobile-home.mp4
+    url: null
+    about: The home page on a phone. The face-scan hero, then a scroll through the five formulas, the delivery cut-off and the $124 routine.
+    moments:
+      - {at: 0.0, note: the face-scan hero on a phone with 'Shop the Routine $124'}
+      - {at: 10.0, note: "'The five formulas' and the order-by date"}
+      - {at: 14.0, note: "'Three steps. That's the whole theory.' and the $124 routine"}
+    tags: [mobile, phone, hero, face scan, routine, $124]
+  - id: mobile-quiz
+    file: ../footage/dew-theory/mobile-quiz.mp4
+    url: null
+    about: The skin quiz on a phone, answers advancing on their own.
+    moments:
+      - {at: 0.0, note: "'Six questions. Then a routine, not a sales pitch.' on a phone"}
+      - {at: 3.0, note: an answer is tapped and the next question slides in}
+    tags: [mobile, phone, quiz, auto-advance]

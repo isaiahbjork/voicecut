@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+out/
+node_modules/
+render/bundle/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/

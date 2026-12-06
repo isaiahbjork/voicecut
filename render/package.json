@@ -1,0 +1,22 @@
+{
+  "name": "voicecut-render",
+  "private": true,
+  "type": "module",
+  "description": "The Remotion side of voicecut: paints a timeline.json, decides nothing.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "studio": "remotion studio src/index.ts"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.394",
+    "@remotion/cli": "4.0.394",
+    "@remotion/renderer": "4.0.394",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.394"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "typescript": "^5.7"
+  }
+}

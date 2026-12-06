@@ -1,0 +1,32 @@
+name = "studio"
+description = "Dark studio stage. Footage in a browser window or a phone, sentence captions on a plate, orange emphasis."
+
+push = 0.05
+chrome = true
+
+[theme]
+bg = "#111111"
+accent = "#ec5c13"
+grid = true
+
+[captions]
+font = "fonts/BjorkGroteskDisplay-Semibold-v3.woff2"
+weight = 600
+size = { "9x16" = 62, "16x9" = 46 }
+max_lines = 2
+max_words = 8
+color = "rgba(255,255,255,0.58)"
+spoken = "#ffffff"
+active = "#ffffff"
+emphasis = "#ff7a33"
+plate = "rgba(12,12,12,0.82)"
+anchor = { "9x16" = 0.893, "16x9" = 1.0 }
+
+[audio]
+bed = "beds/soft-96.m4a"
+duck_db = 16
+open_db = 8
+
+[layout]
+"9x16" = { desktop = "window", mobile = "phone" }
+"16x9" = { desktop = "window", mobile = "phone" }
