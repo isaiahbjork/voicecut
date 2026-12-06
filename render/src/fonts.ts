@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { continueRender, delayRender, staticFile } from "remotion";
+import { cancelRender, continueRender, delayRender, staticFile } from "remotion";
 
 // Every face the painter uses. The caption face is whichever file the preset names.
 const FACES: [family: string, file: string, weight: string, style: string][] = [
@@ -29,8 +29,6 @@ export function useFonts(captionFile: string, captionWeight: number) {
       ),
     )
       .then(() => continueRender(handle))
-      .catch((e) => {
-        throw new Error(`a font failed to load: ${e}`);
-      });
+      .catch((e) => cancelRender(new Error(`a font failed to load: ${e}`)));  // fail now, not at the timeout
   }, [captionFile, captionWeight, handle]);
 }

@@ -61,6 +61,9 @@ class FishVoice:
             )
         except httpx.HTTPError as e:
             raise VoiceError(f"Fish Audio request failed: {e}") from e
+        finally:
+            if client is not self._client:  # ours, not one the caller passed in
+                client.close()
         if r.status_code != 200:
             raise VoiceError(_explain(r))
         with tempfile.TemporaryDirectory() as d:
