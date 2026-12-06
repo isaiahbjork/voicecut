@@ -17,6 +17,7 @@ export type Shot = {
   source: [number, number];
   url: string | null;
   why: string;
+  backdrop: boolean;
 };
 
 export type CapWord = { text: string; x: number; w: number; start: number; end: number; emphasis: boolean };
@@ -54,6 +55,7 @@ export type Style = {
   cap_plate: string | null;
   cap_outline: string | null;
   cap_pop: number;
+  cap_mark: string | null;
 };
 
 export type Timeline = {

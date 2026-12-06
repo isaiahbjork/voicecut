@@ -47,10 +47,26 @@ const WindowChrome: React.FC<{ shot: Shot; style: Style }> = ({ shot, style }) =
   );
 };
 
-export const ShotView: React.FC<{ shot: Shot; style: Style; fps: number }> = ({ shot, style, fps }) => {
+/** The same footage behind a framed shot, blurred and dimmed, so a vertical frame is never half empty. */
+const Backdrop: React.FC<{ shot: Shot; fps: number; width: number; height: number }> = ({ shot, fps, width, height }) => (
+  <div style={{ position: "absolute", left: 0, top: 0, width, height, overflow: "hidden" }}>
+    <div style={{ position: "absolute", inset: -80, filter: "blur(46px) brightness(0.42) saturate(1.15)" }}>
+      <OffthreadVideo src={staticFile(shot.src)} startFrom={Math.round(shot.clip_from * fps)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+    </div>
+  </div>
+);
+
+/** A soft dark gradient under the captions on full-bleed footage. */
+const Scrim: React.FC<{ width: number; height: number }> = ({ width, height }) => (
+  <div style={{ position: "absolute", left: 0, top: height * 0.45, width, height: height * 0.55, background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.5) 55%, rgba(0,0,0,0.62) 100%)" }} />
+);
+
+export const ShotView: React.FC<{ shot: Shot; style: Style; fps: number; width: number; height: number }> = ({ shot, style, fps, width, height }) => {
+  const back = shot.backdrop ? <Backdrop shot={shot} fps={fps} width={width} height={height} /> : null;
   if (shot.layout === "window") {
     return (
       <>
+        {back}
         <WindowChrome shot={shot} style={style} />
         <Footage shot={shot} fps={fps} radius={0} />
       </>
@@ -59,6 +75,7 @@ export const ShotView: React.FC<{ shot: Shot; style: Style; fps: number }> = ({ 
   if (shot.layout === "phone") {
     return (
       <>
+        {back}
         <div style={{ ...at(shot.frame), borderRadius: 58, background: "#0a0a0a", border: "1px solid #2c2c2c", boxShadow: "0 60px 120px -40px rgba(0,0,0,0.95), inset 0 0 0 2px #1a1a1a" }} />
         <Footage shot={shot} fps={fps} radius={44} />
       </>
@@ -67,10 +84,16 @@ export const ShotView: React.FC<{ shot: Shot; style: Style; fps: number }> = ({ 
   if (shot.layout === "card") {
     return (
       <>
+        {back}
         <div style={{ ...at(shot.frame), borderRadius: 28, boxShadow: "0 40px 90px -30px rgba(0,0,0,0.9)" }} />
         <Footage shot={shot} fps={fps} radius={28} />
       </>
     );
   }
-  return <Footage shot={shot} fps={fps} radius={0} />;
+  return (
+    <>
+      <Footage shot={shot} fps={fps} radius={0} />
+      {style.cap_outline && <Scrim width={width} height={height} />}
+    </>
+  );
 };

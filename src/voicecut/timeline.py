@@ -39,6 +39,7 @@ class ShotT(BaseModel):
     source: tuple[int, int]
     url: str | None = None
     why: str = ""
+    backdrop: bool = False  # the clip again, blurred, behind the frame
 
     def upscale(self) -> float:
         """How far the source pixels are stretched at the shot's tightest moment."""
@@ -113,6 +114,7 @@ class Style(BaseModel):
     cap_plate: str | None
     cap_outline: str | None
     cap_pop: float
+    cap_mark: str | None
 
 
 class Timeline(BaseModel):
@@ -176,7 +178,8 @@ def media_geometry(layout: Layout, fmt: Format, clip: Clip) -> tuple[Box, Box]:
         x, w, y, h = (24.0, 1032.0, 400.0, 800.0) if tall else (320.0, 1280.0, 64.0, 1280.0 * ar)
         return Box(x=x, y=y, w=w, h=bar + h), Box(x=x, y=y + bar, w=w, h=h)
     if layout == "card":
-        x, w, y = (24.0, 1032.0, 372.0) if tall else (240.0, 1440.0, 80.0)
+        x, w = (24.0, 1032.0) if tall else (240.0, 1440.0)
+        y = 560.0 if tall else 80.0
         b = Box(x=x, y=y, w=w, h=w * ar)
         return b, b
     screen_h = 836.0 if tall else 720.0
@@ -228,6 +231,7 @@ def build(script: Script, preset: Preset, fmt: Format, plan: Plan, lib: Library,
             clip_duration=round(clip.duration, 3),
             push=(round(push[0], 4), round(push[1], 4)), frame=frame, media=media,
             source=(clip.width, clip.height), url=clip.info.url, why=why,
+            backdrop=preset.backdrop == "blur" and layout != "full",
         ))
 
     # captions
@@ -250,6 +254,7 @@ def build(script: Script, preset: Preset, fmt: Format, plan: Plan, lib: Library,
         cap_font=Path(c.font).name, cap_weight=c.weight, cap_size=c.size[fmt.aspect], cap_line_height=c.line_height,
         cap_tracking=c.tracking, cap_color=c.color, cap_spoken=c.spoken, cap_active=c.active,
         cap_emphasis=c.emphasis, cap_plate=c.plate or None, cap_outline=c.outline, cap_pop=c.pop,
+        cap_mark=c.mark or None,
     )
     tl = Timeline(
         aspect=fmt.aspect, fps=FPS, width=fmt.width, height=fmt.height, duration=frames(timing.total),

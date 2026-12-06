@@ -110,7 +110,7 @@ SYSTEM = """You plan the b-roll for a short narrated video. The narration is alr
 
 For each beat, return:
 - search: 2 to 4 short b-roll search terms for what the beat is about (what an editor would type into a stock library). They are stored with the plan even when the footage comes from the local library.
-- emphasis: 1 to 3 words from that beat, copied exactly as written, that carry its meaning (a number, a product feature, the key noun). They are highlighted in the captions. Never more than one per sentence unless the sentence lists numbers.
+- emphasis: 1 to 3 single words from that beat (one word per item, copied as written) that carry its meaning: a number, a product feature, the key noun. They are highlighted in the captions. At most one per sentence unless the sentence lists numbers.
 - shots: the clips that play under the beat, in order. Each shot starts on a word: at_word is that word's index in the beat (the first shot is at_word 0). Cut where the narration moves to something new that a different clip shows better; otherwise hold one clip. Every shot must last at least 1.2 seconds. clip_from is the second in the clip to start from: choose it so the moment the library describes is on screen while the words about it are spoken, and so clip_from plus the shot's length is no more than the clip's duration. why: one short line saying what the viewer sees and why it fits.
 
 Rules:
@@ -130,9 +130,12 @@ def beat_spans(words: list[list[Word]]) -> list[float]:
     return [ws[-1].end - ws[0].start if ws else 0.0 for ws in words]
 
 
-def describe_inputs(script: Script, lib: Library, words: list[list[Word]]) -> str:
+def describe_inputs(script: Script, lib: Library, words: list[list[Word]], style: str = "") -> str:
     """The user message: the timed narration and the library. Deterministic, so a replay can match it."""
-    out = [f"Video: {script.title}", "", "NARRATION (index:word@seconds from the beat's start)"]
+    out = [f"Video: {script.title.replace('*', '')}"]
+    if style:
+        out.append(f"Style: {style}")
+    out += ["", "NARRATION (index:word@seconds from the beat's start)"]
     for beat, ws in zip(script.beats, words, strict=True):
         t0 = ws[0].start if ws else 0.0
         hints = f" | editor's hints: {', '.join(beat.broll)}" if beat.broll else ""
@@ -342,11 +345,11 @@ def live_sender() -> Sender:
 
 
 def plan_claude(script: Script, lib: Library, words: list[list[Word]], min_shot: float, cassette: Cassette,
-                mode: Literal["live", "replay"], max_usd: float = 1.0) -> Plan:
+                mode: Literal["live", "replay"], max_usd: float = 1.0, style: str = "") -> Plan:
     send = live_sender() if mode == "live" else None
     if mode == "live":
         cassette.exchanges = []
-    messages: list[dict[str, Any]] = [{"role": "user", "content": describe_inputs(script, lib, words)}]
+    messages: list[dict[str, Any]] = [{"role": "user", "content": describe_inputs(script, lib, words, style)}]
     spent = 0.0
     beats: list[BeatPlan] = []
     for attempt in range(2):

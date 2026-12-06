@@ -92,6 +92,7 @@ class Captions(BaseModel):
     pad_x: int = 26
     pad_y: int = 16
     pop: float = 1.0  # scale of the active word (1.0 = no pop)
+    mark: str | None = None  # emphasised words get a highlighter box in this colour (text turns dark)
     # where the caption block sits, as a fraction of the safe zone's height (0 top, 1 bottom)
     anchor: dict[str, float] = Field(default_factory=lambda: {"9x16": 0.80, "16x9": 1.0})
 
@@ -131,6 +132,7 @@ class Preset(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     name: str
     description: str
+    pace: str = ""  # told to the planner, e.g. how long to hold a shot
     theme: Theme = Theme()
     captions: Captions = Captions()
     audio: AudioCfg = AudioCfg()
@@ -142,6 +144,7 @@ class Preset(BaseModel):
                                  "16x9": {"desktop": "window", "mobile": "phone"}}
     )
     push: float = Field(default=0.05, ge=0, le=0.3)  # slow push-in over each shot
+    backdrop: Literal["stage", "blur"] = "stage"  # behind framed footage: the dark stage, or the clip itself, blurred
     chrome: bool = True  # signature + section label + progress line (16:9)
     logo: str | None = "signature.svg"
     byline: str | None = "Built by Isaiah Bjorklund"

@@ -127,7 +127,7 @@ class Job:
             if planner == "replay":
                 words = self.recorded_words()
             plan = plan_claude(self.script, self.library, words, min_shot, cassette,
-                               "live" if planner == "claude" else "replay", max_usd)
+                               "live" if planner == "claude" else "replay", max_usd, self.style_note())
             if planner == "claude":
                 (self.dir / "plan.words.json").write_text(json.dumps([[asdict(w) for w in b] for b in words]) + "\n")
         self.plan_path.write_text(plan.model_dump_json(indent=1) + "\n")
@@ -135,6 +135,9 @@ class Job:
             + (f", {len(plan.fixes)} corrected by code" if plan.fixes else ""))
         self.storyboard(plan)
         return plan
+
+    def style_note(self) -> str:
+        return " ".join(x for x in (self.preset.description, self.preset.pace) if x)
 
     def recorded_words(self) -> list[list[Word]]:
         """The timings Claude was shown when the plan was recorded (a replay must rebuild that exact request)."""

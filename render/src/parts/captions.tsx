@@ -32,7 +32,8 @@ export const Captions: React.FC<{ captions: Caption[]; style: Style }> = ({ capt
           const next = words[idx + 1];
           const active = f >= w.start && f < (next ? next.start : w.end);
           const reached = f >= w.start;
-          const color = w.emphasis && reached ? style.cap_emphasis : active ? style.cap_active : reached ? style.cap_spoken : style.cap_color;
+          const marked = w.emphasis && reached && !!style.cap_mark;
+          const color = marked ? "#0b0b0c" : w.emphasis && reached ? style.cap_emphasis : active ? style.cap_active : reached ? style.cap_spoken : style.cap_color;
           const pop = active && style.cap_pop > 1 ? interpolate(f - w.start, [0, 3, 7], [1, style.cap_pop, style.cap_pop * 0.985], { extrapolateRight: "clamp" }) : 1;
           return (
             <span
@@ -43,7 +44,10 @@ export const Captions: React.FC<{ captions: Caption[]; style: Style }> = ({ capt
                 letterSpacing: `${style.cap_tracking}em`, whiteSpace: "nowrap",
                 fontKerning: "none", fontFeatureSettings: '"kern" 0, "liga" 0, "calt" 0',
                 color, transform: `scale(${pop})`, transformOrigin: "50% 60%",
-                textShadow: style.cap_outline ? outline(style.cap_outline) : undefined,
+                textShadow: style.cap_outline && !marked ? outline(style.cap_outline) : undefined,
+                background: marked ? style.cap_mark ?? undefined : undefined,
+                borderRadius: marked ? 8 : 0,
+                boxShadow: marked ? `0 0 0 6px ${style.cap_mark}` : undefined,
               }}
             >
               {w.text}

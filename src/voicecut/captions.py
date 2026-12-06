@@ -17,6 +17,8 @@ from .config import Box, Captions, Format
 from .script import norm_word
 
 REF = 1000  # measure at a large size, then scale: hinting rounds advances at small sizes
+FUNCTION_WORDS = {"a", "an", "the", "of", "to", "and", "or", "with", "its", "in", "on", "at", "for", "from", "by",
+                  "into", "out", "up", "is", "are", "it", "that", "so", "but", "as", "then", "this", "your", "our"}
 
 
 @dataclass(frozen=True)
@@ -79,21 +81,8 @@ def paginate(words: list[TimedWord], style: Captions, fmt: Format, font: Path) -
     def shown(w: TimedWord) -> str:
         return w.text.upper() if style.uppercase else w.text
 
-    groups: list[list[TimedWord]] = []
-    cur: list[TimedWord] = []
-    for i, w in enumerate(words):
-        if cur and (w.beat != cur[-1].beat or w.start - cur[-1].end > 0.35):
-            groups.append(cur)
-            cur = []
-        cur.append(w)
-        nxt = words[i + 1] if i + 1 < len(words) else None
-        ends_sentence = w.text.endswith((".", "?", "!", ":"))
-        soft_break = w.text.endswith((",", ";", "—")) and len(cur) >= max(2, style.max_words - 2)
-        if ends_sentence or soft_break or len(cur) >= style.max_words or nxt is None:
-            groups.append(cur)
-            cur = []
-    if cur:
-        groups.append(cur)
+    widths = [text_width(shown(w), font, size, style.tracking) for w in words]
+    groups = [g for chunk in _chunks(words) for g in _break(chunk, widths, words, style, space, max_line)]
 
     pages: list[Page] = []
     for g in groups:
@@ -118,6 +107,8 @@ def paginate(words: list[TimedWord], style: Captions, fmt: Format, font: Path) -
                 ww = text_width(shown(w), font, size, style.tracking)
                 lines = [Line(y=0.0, width=ww, words=[PlacedWord(shown(w), w.start, w.end, 0.0, ww, w.emphasis)])]
                 taken = 1
+            if len(lines) == 2:
+                lines = _balance([w for ln in lines for w in ln.words], space, max_line, line_h) or lines
             pages.append(_page(lines, style, fmt, size, line_h))
             pending = pending[taken:]
 
@@ -128,6 +119,75 @@ def paginate(words: list[TimedWord], style: Captions, fmt: Format, font: Path) -
         if nxt_start is not None and nxt_start - last_end < 0.6:
             p.end = nxt_start
     return pages
+
+
+def _chunks(words: list[TimedWord]) -> list[list[int]]:
+    """Word indexes split where a page must end: a sentence end, a new beat, or a long pause."""
+    out: list[list[int]] = [[]]
+    for i, w in enumerate(words):
+        if out[-1] and (w.beat != words[i - 1].beat or w.start - words[i - 1].end > 0.8):
+            out.append([])
+        out[-1].append(i)
+        if w.text.endswith((".", "?", "!", ":")) and i + 1 < len(words):
+            out.append([])
+    return [c for c in out if c]
+
+
+def _break(chunk: list[int], widths: list[float], words: list[TimedWord], style: Captions, space: float,
+           max_line: float) -> list[list[TimedWord]]:
+    """Choose page breaks inside one sentence by cost: pages near a comfortable length, ending on punctuation
+    rather than on "the" or "of", and not running across a pause."""
+    n = len(chunk)
+    target = max(1.0, style.max_words * 0.7)
+    best = [0.0] + [float("inf")] * n
+    back = [0] * (n + 1)
+    for i in range(1, n + 1):
+        for j in range(max(0, i - style.max_words), i):
+            ids = chunk[j:i]
+            if sum(widths[k] for k in ids) + space * (len(ids) - 1) > max_line * style.max_lines * 0.92:
+                continue
+            last = words[ids[-1]].text
+            cost = 1.0 + 0.12 * (target - len(ids)) ** 2
+            if norm_word(last) in FUNCTION_WORDS:
+                cost += 6.0
+            if last.endswith((",", ";", "—")):
+                cost -= 1.5
+            if len(ids) == 1 and n > 1:
+                cost += 3.0
+            cost += sum(4.0 for a, b in zip(ids, ids[1:], strict=False) if words[b].start - words[a].end > 0.45)
+            if best[j] + cost < best[i]:
+                best[i], back[i] = best[j] + cost, j
+    cuts, i = [], n
+    while i > 0:
+        cuts.append((back[i], i))
+        i = back[i]
+    return [[words[k] for k in chunk[a:b]] for a, b in reversed(cuts)]
+
+
+def _balance(words: list[PlacedWord], space: float, max_line: float, line_h: float) -> list[Line] | None:
+    """Split one page's words into two lines of similar width (no one-word second line)."""
+    def width(ws: list[PlacedWord]) -> float:
+        return sum(w.w for w in ws) + space * (len(ws) - 1)
+
+    best, best_k = None, 0
+    for k in range(1, len(words)):
+        a, b = width(words[:k]), width(words[k:])
+        if a > max_line or b > max_line:
+            continue
+        score = max(a, b) + (40.0 if norm_word(words[k - 1].text) in FUNCTION_WORDS else 0.0)
+        if best is None or score < best:
+            best, best_k = score, k
+    if best is None:
+        return None
+    out = []
+    for i, ws in enumerate((words[:best_k], words[best_k:])):
+        x, ln = 0.0, Line(y=i * line_h, width=0.0)
+        for w in ws:
+            ln.words.append(PlacedWord(w.text, w.start, w.end, x, w.w, w.emphasis))
+            x += w.w + space
+        ln.width = x - space
+        out.append(ln)
+    return out
 
 
 def _page(lines: list[Line], style: Captions, fmt: Format, size: float, line_h: float) -> Page:

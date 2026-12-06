@@ -1,8 +1,10 @@
 name = "bold"
 description = "Full-bleed footage, three-word uppercase captions with the spoken word lit, for TikTok, Reels and Shorts."
+pace = "Fast: a vertical short; cut every 1.5 to 3.5 seconds, on the words that carry the point."
 
-push = 0.06
+push = 0.04
 chrome = false
+backdrop = "blur"
 
 [theme]
 bg = "#0b0b0c"
@@ -25,10 +27,11 @@ active = "#d7ff3c"
 emphasis = "#d7ff3c"
 plate = ""
 outline = "rgba(0,0,0,0.85)"
-pad_x = 12
+pad_x = 20
 pad_y = 8
 pop = 1.08
-anchor = { "9x16" = 0.62, "16x9" = 0.86 }
+anchor = { "9x16" = 0.82, "16x9" = 0.86 }
+mark = "#d7ff3c"
 
 [audio]
 bed = "beds/pulse-104.m4a"

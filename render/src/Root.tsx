@@ -9,7 +9,7 @@ const empty: Timeline = {
     bg: "#111111", text: "#ededed", muted: "rgba(237,237,237,0.56)", accent: "#ec5c13", panel: "#141414",
     border: "#232323", grid: true, glow: "rgba(236,92,19,0.10)", cap_font: "BjorkGroteskDisplay-Semibold-v3.woff2",
     cap_weight: 600, cap_size: 46, cap_line_height: 1.16, cap_tracking: -0.01, cap_color: "#999", cap_spoken: "#fff",
-    cap_active: "#fff", cap_emphasis: "#ec5c13", cap_plate: null, cap_outline: null, cap_pop: 1,
+    cap_active: "#fff", cap_emphasis: "#ec5c13", cap_plate: null, cap_outline: null, cap_pop: 1, cap_mark: null,
   },
   safe: { x: 96, y: 54, w: 1728, h: 930 },
   title: { kicker: null, text: "voicecut", out: 12 },

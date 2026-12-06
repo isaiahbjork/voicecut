@@ -16,7 +16,7 @@ export const VoiceCut: React.FC<{ timeline: Timeline }> = ({ timeline: tl }) => 
       <Stage style={tl.style} />
       {tl.shots.map((s, i) => (
         <Sequence key={i} from={s.start} durationInFrames={Math.max(1, s.end - s.start)} layout="none">
-          <ShotView shot={s} style={tl.style} fps={tl.fps} />
+          <ShotView shot={s} style={tl.style} fps={tl.fps} width={tl.width} height={tl.height} />
         </Sequence>
       ))}
       <Texts texts={tl.texts} style={tl.style} />

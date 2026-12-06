@@ -1,5 +1,6 @@
 name = "studio"
 description = "Dark studio stage. Footage in a browser window or a phone, sentence captions on a plate, orange emphasis."
+pace = "Calm: hold a shot for 2.5 to 5 seconds and cut when the narration moves to a new thing."
 
 push = 0.05
 chrome = true
