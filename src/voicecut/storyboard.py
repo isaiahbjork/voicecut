@@ -57,6 +57,8 @@ def write_storyboard(
     voice: str,
     cost_usd: float | None,
     approval: str | None,
+    sent_back: list[str] | None = None,
+    script_ref: str = "script.md",
 ) -> Path:
     e = html.escape
     planner = (
@@ -103,11 +105,19 @@ def write_storyboard(
   <div class="shots">{"".join(shots)}</div>
   <ul class="meta">{"".join(extras)}</ul>
 </section>""")
-    fixes = "".join(f"<li>{e(f)}</li>" for f in plan.fixes) or "<li>None. The plan passed every check as returned.</li>"
+    fixes = "".join(f"<li>{e(f)}</li>" for f in plan.fixes) or "<li>Nothing: the final plan passed every check.</li>"
+    review = ""
+    if sent_back:
+        review = (
+            f"<section class='fixes'><h2>Sent back to the planner</h2><p class='note'>Code checked the first plan "
+            f"against the library and the voice's timings and found {len(sent_back)} problem"
+            f"{'s' if len(sent_back) != 1 else ''}. They went back to Claude once, and this is the corrected plan.</p>"
+            f"<ul>{''.join(f'<li>{e(x)}</li>' for x in sent_back)}</ul></section>"
+        )
     total = sum(durations)
     path.write_text(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Storyboard · {e(script.title)}</title>
+<title>Storyboard · {e(script.title.replace("*", ""))}</title>
 <style>
 :root{{--bg:#111;--panel:#161616;--line:#262626;--text:#ededed;--muted:#9a9a9a;--accent:#ec5c13}}
 @media (prefers-color-scheme: light){{:root{{--bg:#f6f5f2;--panel:#fff;--line:#e4e2dc;--text:#151515;--muted:#6b6b6b}}}}
@@ -128,16 +138,17 @@ figure img{{display:block;width:100%;height:150px;object-fit:cover;background:#0
 figcaption{{padding:10px 12px;font-size:13px;color:var(--muted)}}figcaption code{{color:var(--text)}}
 .n{{font:600 11px ui-monospace,monospace;background:var(--accent);color:#111;border-radius:4px;padding:0 5px;margin-right:6px}}
 .why{{color:var(--text)}}.meta{{margin:0;padding-left:18px;color:var(--muted);font-size:13px}}
-.fixes{{margin-top:30px}}.fixes h2{{margin-bottom:6px}}.fixes li{{color:var(--muted)}}
+.fixes{{margin-top:30px}}.fixes h2{{margin-bottom:6px}}.fixes li{{color:var(--muted)}}.note{{color:var(--muted);max-width:70ch}}
 .approve{{margin-top:28px;padding:16px;border:1px solid var(--line);border-radius:10px;font:13px ui-monospace,monospace}}
 </style></head><body><main>
-<div class="top"><h1>{e(script.title)}</h1>
+<div class="top"><h1>{e(script.title.replace("*", ""))}</h1>
 <div class="facts">{len(script.beats)} beats · {script.word_count} words · {total:.1f}s of narration · voice {e(voice)} · preset {e(script.preset)}</div>
 <div class="facts">plan by {e(planner)}{cost} · plan {plan.sha256()[:12]}</div>
 <div class="facts">{status}</div></div>
 {"".join(rows)}
+{review}
 <section class="fixes"><h2>Corrected by code after planning</h2><ul>{fixes}</ul></section>
-<div class="approve">Approve this plan: voicecut approve {e(script.path or "script.md")} --by "Your Name"</div>
+<div class="approve">Approve this plan: voicecut approve {e(script_ref)} --by "Your Name"</div>
 </main></body></html>
 """)
     return path

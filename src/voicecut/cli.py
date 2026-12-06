@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated
 
@@ -53,7 +54,7 @@ def _print_report(r: Report) -> None:
         typer.echo(f"  {mark[c.status]}  {c.name:<10} {c.detail}{at}")
 
 
-def _run(fn) -> None:  # type: ignore[no-untyped-def]
+def _run(fn: Callable[[], None]) -> None:
     load_env()
     try:
         fn()
@@ -108,6 +109,18 @@ def approve(script: ScriptArg, by: Annotated[str, typer.Option(help="Who approve
     _run(go)
 
 
+def _render(job: Job, formats: list[str], crf: int, check_only: bool) -> None:
+    reports = job.render(formats, crf, skip_video=check_only)
+    for r in reports.values():
+        _print_report(r)
+    if not all(r.ok for r in reports.values()):
+        typer.secho("\nQA failed: nothing was published. Fix the reasons above and render again.", fg="red", err=True)
+        raise typer.Exit(1)
+    if not check_only:
+        for a in reports:
+            typer.echo(f"  {job.out / f'{job.dir.name}-{a}.mp4'}")
+
+
 @app.command()
 def render(
     script: ScriptArg,
@@ -117,22 +130,7 @@ def render(
     check_only: Annotated[bool, typer.Option(help="Run QA on the edit and the mix, skip the video.")] = False,
 ) -> None:
     """Mix, run QA, render with Remotion, and check the finished files. Exits 1 if QA fails."""
-
-    def go() -> None:
-        job = Job(script, voice)
-        reports = job.render(_formats(formats), crf, skip_video=check_only)
-        for r in reports.values():
-            _print_report(r)
-        if not all(r.ok for r in reports.values()):
-            typer.secho(
-                "\nQA failed: nothing was published. Fix the reasons above and render again.", fg="red", err=True
-            )
-            raise typer.Exit(1)
-        if not check_only:
-            for a in reports:
-                typer.echo(f"  {job.out / f'{job.dir.name}-{a}.mp4'}")
-
-    _run(go)
+    _run(lambda: _render(Job(script, voice), _formats(formats), crf, check_only))
 
 
 @app.command()
@@ -154,7 +152,7 @@ def make(
                 f"&& voicecut render {script}"
             )
             return
-        render(script, formats, 20, voice, False)
+        _render(job, _formats(formats), 20, False)
 
     _run(go)
 

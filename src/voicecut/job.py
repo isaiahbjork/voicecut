@@ -55,6 +55,7 @@ class Job:
         self.voice = get_voice(voice or self.script.voice)
         self.cache = Path(os.environ.get("VOICECUT_CACHE", Path.home() / ".cache" / "voicecut" / "beats"))
         self._audio: list[BeatAudio] | None = None
+        self.timings: dict[str, float] = {}
         self._words: list[list[Word]] | None = None
 
     # --- paths ---
@@ -83,6 +84,7 @@ class Job:
                 self.preset.timing.max_pause,
             )
             fresh = sum(not a.cached for a in self._audio)
+            self.note("voice_s", time.time() - t, fresh=fresh)
             say(
                 f"voice   {len(self._audio)} beats ({fresh} synthesized, {len(self._audio) - fresh} cached) "
                 f"with {self.voice.spec} in {time.time() - t:.1f}s"
@@ -94,6 +96,7 @@ class Job:
             t = time.time()
             self._words = align_beats(list(self.script.beats), self.voiced())
             heard = self.heard_share()
+            self.note("align_s", time.time() - t)
             (self.dir / "words.json").write_text(
                 json.dumps(
                     {
@@ -112,6 +115,16 @@ class Job:
                 f"in {time.time() - t:.1f}s"
             )
         return self._words
+
+    def note(self, key: str, seconds: float, **extra: object) -> None:
+        """Step timings for the last run, kept in out/run.json (the numbers the README and site quote)."""
+        path = self.out / "run.json"
+        self.out.mkdir(exist_ok=True)
+        data = json.loads(path.read_text()) if path.exists() else {}
+        data[key] = round(seconds, 2)
+        for k, v in extra.items():
+            data[f"{key.removesuffix('_s')}_{k}"] = v
+        path.write_text(json.dumps(data, indent=1) + "\n")
 
     def heard_share(self) -> float:
         ws = [w for b in self.words() for w in b]
@@ -133,6 +146,7 @@ class Job:
         if existing and planner == "auto":
             self.check_fits(existing)
             say(f"plan    kept plan.json ({existing.planner}, {existing.sha256()[:12]})")
+            self.storyboard(existing)
             return existing
         if planner == "auto":
             planner = "claude" if os.environ.get("ANTHROPIC_API_KEY") else "rules"
@@ -157,6 +171,7 @@ class Job:
             if planner == "claude":
                 (self.dir / "plan.words.json").write_text(json.dumps([[asdict(w) for w in b] for b in words]) + "\n")
         self.plan_path.write_text(plan.model_dump_json(indent=1) + "\n")
+        self.note("plan_s", time.time() - t)
         say(
             f"plan    {plan.planner} plan {plan.sha256()[:12]} in {time.time() - t:.1f}s"
             + (f", {len(plan.fixes)} corrected by code" if plan.fixes else "")
@@ -186,11 +201,20 @@ class Job:
             )
 
     def storyboard(self, plan: Plan) -> Path:
-        cost = None
+        cost: float | None = None
+        sent_back: list[str] = []
         if plan.planner == "claude" and self.cassette_path.exists():
-            cost = json.loads(self.cassette_path.read_text()).get("total_cost_usd")
+            tape = json.loads(self.cassette_path.read_text())
+            cost = tape.get("total_cost_usd")
+            for x in tape["exchanges"][1:]:  # a follow-up exchange carries the problems code sent back
+                note = x["request"]["messages"][-1]["content"]
+                sent_back += [ln[2:] for ln in note.splitlines() if ln.startswith("- ")]
         approval = self.approval()
         by = approval["by"] if approval and approval["plan_sha256"] == plan.sha256() else None
+        try:
+            ref = str(self.script_path.relative_to(Path.cwd()))
+        except ValueError:
+            ref = self.script_path.name
         return write_storyboard(
             self.dir / "storyboard.html",
             self.script,
@@ -201,6 +225,8 @@ class Job:
             self.voice.spec,
             cost,
             by,
+            sent_back,
+            ref,
         )
 
     def approval(self) -> dict[str, str] | None:
@@ -261,6 +287,7 @@ class Job:
         timing = lay_out_time(self.script, self.preset, self.durations(), self.words())
         t = time.time()
         mix = build_mix(self.out, self.voiced(), timing.beat_start, timing.total, timing.words, self.preset.audio)
+        self.note("mix_s", time.time() - t)
         say(
             f"mix     {mix.loudness.integrated:.1f} LUFS, true peak {mix.loudness.true_peak:.1f} dBTP "
             f"in {time.time() - t:.1f}s"
@@ -280,6 +307,7 @@ class Job:
             return reports
         t = time.time()
         silent = render_video(self.out, self.library, [tl for tl, _ in built], crf)
+        self.note("render_s", time.time() - t, formats=",".join(aspects), video_seconds=round(timing.total, 2))
         say(f"render  {', '.join(aspects)} in {time.time() - t:.0f}s")
         for tl, _ in built:
             video, thumb = silent[tl.aspect]
