@@ -69,14 +69,14 @@ footer .links{display:flex;gap:22px;font:13px Mono,ui-monospace,monospace}
 <p class="cta"><a href="https://github.com/isaiahbjork/voicecut">Code on GitHub</a><a href="storyboards/hearthwood.html">Open a storyboard</a><a href="#qa">See the QA</a></p>
 </div>
 <div class="phones"><figure class="phone"><video src="media/hearthwood-9x16.mp4" poster="media/hearthwood-9x16.jpg" controls playsinline preload="none"></video>
-<figcaption><b>Hearthwood Coffee</b><span>studio preset · 38 s · plan $0.051 · QA passed</span>
+<figcaption><b>Hearthwood Coffee</b><span>studio preset · 38 s · plan $0.052 · QA passed</span>
 <a href="storyboards/hearthwood.html">Storyboard</a></figcaption></figure><figure class="phone"><video src="media/dew-theory-9x16.mp4" poster="media/dew-theory-9x16.jpg" controls playsinline preload="none"></video>
-<figcaption><b>Dew Theory</b><span>bold preset · 35 s · plan $0.044 · QA passed</span>
+<figcaption><b>Dew Theory</b><span>bold preset · 35 s · plan $0.042 · QA passed</span>
 <a href="storyboards/dew-theory.html">Storyboard</a></figcaption></figure></div>
 </header>
 <section id="explainer"><p class="k">How it works, made with voicecut</p>
 <h2>The explainer is <em>its own</em> output</h2>
-<p>Its script, its b-roll (recordings of this repo's terminal, storyboard and site) and its plan went through the same pipeline: Kokoro voice, Claude plan for $0.076, one approval, QA passed.</p>
+<p>Its script, its b-roll (recordings of this repo's terminal, storyboard and site) and its plan went through the same pipeline: Kokoro voice, Claude plan for $0.115, one approval, QA passed.</p>
 <figure class="wide solo"><video src="media/explainer-16x9.mp4" poster="media/explainer-16x9.jpg" controls playsinline preload="none"></video>
 <figcaption><b>How voicecut turns a script into a video</b><span>studio preset · 58 s · 16:9 · QA passed</span>
 <a href="storyboards/explainer.html">Storyboard</a></figcaption></figure></section>
@@ -103,7 +103,7 @@ footer .links{display:flex;gap:22px;font:13px Mono,ui-monospace,monospace}
 <tr><th>Silence</th><td class='what'>Any stretch over 0.6 s quieter than −45 dB inside the narration</td><td>none over 0.6 s</td><td>none over 0.6 s</td></tr>
 <tr><th>Bed</th><td class='what'>How far the music sits under the voice while it speaks (target 16 dB)</td><td>16.7 dB under</td><td>16.2 dB under</td></tr>
 <tr><th>Captions</th><td class='what'>Every page inside the safe zone, no two on screen at once, none over a title</td><td>18 caption pages</td><td>47 caption pages</td></tr>
-<tr><th>Resolution</th><td class='what'>How far any clip is stretched at its tightest push (limit 1.5×)</td><td>worst 0.80× (9:16)</td><td>worst 1.47× (9:16)</td></tr>
+<tr><th>Resolution</th><td class='what'>How far any clip is stretched at its tightest push (limit 1.5×)</td><td>worst 0.58× (9:16)</td><td>worst 1.47× (9:16)</td></tr>
 <tr><th>File</th><td class='what'>Frame count, size and loudness of the finished MP4, after encoding</td><td>-14.1 LUFS in the file</td><td>-14.0 LUFS in the file</td></tr>
 </tbody></table></div>
 <div class="catch">The first Dew Theory render failed QA, and nothing was published: <code>mobile-home (780x1688) is stretched 1.51x in the full layout; the limit is 1.5x</code>. A phone recording 780 pixels wide, pushed in for motion, was too soft for a full-bleed 1080 frame. The bold preset's push came down from 6% to 4% and the render passed.</div>
@@ -111,16 +111,16 @@ footer .links{display:flex;gap:22px;font:13px Mono,ui-monospace,monospace}
 <ul class="faults"><li>a caption pushed into the platform's caption area</li><li>two caption pages on screen at once</li><li>a caption on top of a lower third</li><li>a 640×360 clip stretched to fill a 9:16 frame</li><li>1.2 s of dead air in the narration</li><li>a mix 6 dB too quiet</li><li>a music bed only 5 dB under the voice</li></ul>
 </section>
 <section><p class="k">The run, measured</p><h2>What these two videos took</h2>
-<p>A cold run on an Apple-silicon laptop: voices synthesised from scratch, the approved plans replayed, both formats rendered. Planning cost $0.09 in total for the two recorded Claude runs.</p>
+<p>On an Apple-silicon laptop. Voice and word timing are from a cold run, every beat voiced from scratch; render times are from the latest render, on a laptop busy with other work. Planning cost $0.09 in total for the two recorded Claude plans.</p>
 <div class="scroll"><table><thead><tr><th></th><th>Hearthwood</th><th>Dew Theory</th></tr></thead><tbody>
 <tr><th>Narration</th><td>95 words, 5 beats</td><td>94 words, 5 beats</td></tr>
 <tr><th>Video length</th><td>38.1 s</td><td>34.9 s</td></tr>
 <tr><th>Voice (Kokoro, CPU, cold)</th><td>12.4 s</td><td>11.6 s</td></tr>
 <tr><th>Word timing (faster-whisper)</th><td>17.3 s</td><td>26.1 s</td></tr>
-<tr><th>Plan (Claude Sonnet 5.5)</th><td>$0.051 · 2 calls · 8,855 in / 3,308 out</td><td>$0.044 · 2 calls · 7,735 in / 2,838 out</td></tr>
-<tr><th>Shots planned</th><td>11</td><td>13</td></tr>
-<tr><th>Mix and loudness</th><td>1.7 s</td><td>1.8 s</td></tr>
-<tr><th>Render, both formats (Remotion)</th><td>132 s</td><td>166 s</td></tr>
+<tr><th>Plan (Claude Sonnet 5.5)</th><td>$0.052 · 2 calls · 8,933 in / 3,410 out</td><td>$0.042 · 2 calls · 7,847 in / 2,618 out</td></tr>
+<tr><th>Shots planned</th><td>9</td><td>12</td></tr>
+<tr><th>Mix and loudness</th><td>5.0 s</td><td>4.6 s</td></tr>
+<tr><th>Render, both formats (Remotion)</th><td>245 s</td><td>277 s</td></tr>
 </tbody></table></div></section>
 <footer><div><img src="signature.svg" alt="Isaiah Bjorklund"><p>Built by Isaiah Bjorklund</p></div>
 <div class="links"><a href="https://github.com/isaiahbjork/voicecut">GitHub</a><a href="storyboards/dew-theory.html">Dew Theory storyboard</a><a href="https://isaiahbjork.com">isaiahbjork.com</a></div></footer>

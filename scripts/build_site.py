@@ -1,5 +1,5 @@
 """Builds the GitHub Pages site in site/ from the sample runs: web copies of the renders, the storyboards,
-and every number read from the run's own files (qa-*.json, out/run.json, plan.cassette.json).
+and every number read from the run's own files (qa-*.json, run.json, plan.cassette.json).
 
     uv run python scripts/build_site.py          (after rendering the samples)
 """
@@ -51,7 +51,7 @@ def web_copy(src: Path, dst: Path) -> None:
 def sample(name: str) -> dict:
     d = ROOT / "samples" / name
     qa = {a: json.loads((d / f"qa-{a}.json").read_text()) for a in ("9x16", "16x9")}
-    run = json.loads((d / "out" / "run.json").read_text())
+    run = json.loads((d / "run.json").read_text())
     cassette = json.loads((d / "plan.cassette.json").read_text())
     words = json.loads((d / "words.json").read_text())
     plan = json.loads((d / "plan.json").read_text())
@@ -108,7 +108,7 @@ def explainer_media() -> dict | None:
         check=True,
     )
     shutil.copy(d / "storyboard.html", SITE / "storyboards" / "explainer.html")
-    run = json.loads((d / "out" / "run.json").read_text())
+    run = json.loads((d / "run.json").read_text())
     return {
         "cost": json.loads((d / "plan.cassette.json").read_text())["total_cost_usd"],
         "seconds": run["render_video_seconds"],
@@ -334,7 +334,7 @@ footer .links{display:flex;gap:22px;font:13px Mono,ui-monospace,monospace}
 <ul class="faults"><li>a caption pushed into the platform's caption area</li><li>two caption pages on screen at once</li><li>a caption on top of a lower third</li><li>a 640×360 clip stretched to fill a 9:16 frame</li><li>1.2 s of dead air in the narration</li><li>a mix 6 dB too quiet</li><li>a music bed only 5 dB under the voice</li></ul>
 </section>
 <section><p class="k">The run, measured</p><h2>What these two videos took</h2>
-<p>A cold run on an Apple-silicon laptop: voices synthesised from scratch, the approved plans replayed, both formats rendered. Planning cost {{cost_total}} in total for the two recorded Claude runs.</p>
+<p>On an Apple-silicon laptop. Voice and word timing are from a cold run, every beat voiced from scratch; render times are from the latest render, on a laptop busy with other work. Planning cost {{cost_total}} in total for the two recorded Claude plans.</p>
 <div class="scroll"><table><thead><tr><th></th><th>Hearthwood</th><th>Dew Theory</th></tr></thead><tbody>
 {{run_rows}}
 </tbody></table></div></section>
