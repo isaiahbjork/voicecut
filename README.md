@@ -6,14 +6,14 @@ Script in, narrated and captioned video out. A Python CLI that voices a markdown
 
 **[Watch the two sample shorts and the explainer](https://isaiahbjork.github.io/voicecut/)** (both formats, with their storyboards and QA) · [Hearthwood storyboard](https://isaiahbjork.github.io/voicecut/storyboards/hearthwood.html) · [Dew Theory storyboard](https://isaiahbjork.github.io/voicecut/storyboards/dew-theory.html)
 
-- **Local voice by default.** Kokoro-82M runs on the CPU with no key and no account. Fish Audio works on your own key. Audio is cached per beat, so editing one line re-voices one beat.
+- **Local voice by default.** Kokoro-82M runs on the CPU with no key and no account. A Fish Audio adapter takes your own key (written to Fish's API docs and tested against fixtures; not yet run live). Audio is cached per beat, so editing one line re-voices one beat.
 - **Captions timed to the word.** faster-whisper hears each beat, and its timings are laid onto the script's own words, so captions say "Hearthwood" and "$124" even when the recogniser hears "Harthwood" and "one hundred twenty-four dollars".
-- **Claude plans, code checks, a person approves.** Claude picks the clip for every shot, the word each cut lands on, where in the clip to start and which words to highlight. Code checks that plan against the clips and the real timings and sends any problem back once. The storyboard shows every shot; nothing renders until someone approves that exact plan.
-- **QA fails the render, with the reason.** Loudness, true peak, dead air, how far the music sits under the voice, captions outside the safe zone or on top of each other, and clips stretched past their resolution. A render that fails ships nothing.
+- **Claude plans, code checks, a person approves.** Claude picks the clip for every shot, the word each cut lands on, where in the clip to start and which words to highlight. Code checks that plan against the clips and the time each shot really stays on screen, and sends any problem back once. The storyboard shows every shot; nothing renders until someone approves that exact plan.
+- **QA fails the render, with the reason.** Loudness, true peak, dead air, how far the music sits under the voice, captions outside the safe zone or on top of each other, clips stretched past their resolution, and clips that run out before their shot ends. A render that fails ships nothing, and the previous render of that format is removed.
 
 The two samples are 35 to 40 second shorts about two Shopify stores I built, cut from screen recordings of those stores. Both were planned by Claude Sonnet 5.5, for $0.09 in total, rendered by this repo, and passed QA. The first render of one of them did not; [that story is below](#a-real-failure).
 
-The [58-second explainer](https://isaiahbjork.github.io/voicecut/#explainer) is voicecut's own output too: its script is [`samples/explainer/script.md`](samples/explainer/script.md), its b-roll is recordings of this repo's terminal, storyboards and site, and Claude planned it for $0.076.
+The [58-second explainer](https://isaiahbjork.github.io/voicecut/#explainer) is voicecut's own output too: its script is [`samples/explainer/script.md`](samples/explainer/script.md), its b-roll is recordings of this repo's terminal, storyboards and site, and Claude planned it for $0.115.
 
 ## Quickstart
 
@@ -36,6 +36,8 @@ uv run voicecut approve my-video/script.md --by "Your Name"
 uv run voicecut render my-video/script.md             # exits 1, with reasons, if QA fails
 ```
 
+For a batch, `uv run voicecut make videos/*/script.md` voices and plans every script, renders each one whose plan is approved, lists which are waiting for approval, and exits 1 if any render failed QA.
+
 ## The script
 
 ```markdown
@@ -44,6 +46,7 @@ title: A coffee store that feels like the *roastery*
 preset: studio                 # or bold
 voice: kokoro:am_michael       # or fish:<voice id>, or kokoro:af_heart@1.1 for speed
 library: library.yaml
+url: isaiahbjork.github.io/hearthwood-coffee   # optional end card: url, end (a closing line), byline (a credit)
 ---
 
 ## Roast day
@@ -56,7 +59,7 @@ Every coffee gets a code, a colour, and the skyline of the place it grows.
 > text: Every mark on the bag *means* something
 ```
 
-Each `##` heading starts a beat. Plain lines are narration; `> text:` is an on-screen headline, `> broll:` gives the planner hints, `> lower:` is a lower third, `> pause: 0.8` adds silence after the beat. The library is a YAML list of clips, each with a sentence about what it shows and, optionally, timed moments (`{at: 3.0, note: the roast-date stamp lands}`); width, height and duration are read from the file. The Hearthwood [`library.yaml`](samples/hearthwood/library.yaml) is a full example.
+Each `##` heading starts a beat. Plain lines are narration; `> text:` is an on-screen headline, `> broll:` gives the planner hints, `> lower:` is a lower third, `> pause: 0.8` adds silence after the beat. The library is a YAML list of clips, each with a sentence about what it shows and, optionally, timed moments (`{at: 3.0, note: the roast-date stamp lands}`); width, height and duration are read from the file. The Hearthwood [`library.yaml`](samples/hearthwood/library.yaml) is a full example. The samples also set `signature: true`, which draws the author's handwritten signature in the corner and on the end card; leave it out for your own videos.
 
 ## How it works
 
@@ -81,7 +84,7 @@ flowchart LR
   Q2 -->|fail| X
 ```
 
-`src/voicecut/` is about 3,500 lines of Python; `render/` is about 550 lines of TypeScript that paints whatever the timeline says.
+`src/voicecut/` is about 3,700 lines of Python; `render/` is about 550 lines of TypeScript that paints whatever the timeline says (plus a generated file of signature pen strokes).
 
 | File | What it does |
 |---|---|
@@ -101,11 +104,11 @@ flowchart LR
 
 **Layout happens once, in Python.** Caption lines are broken and every word's x position is computed from the font file's own advance widths; the renderer places each word at that position with kerning and ligatures off, so the browser draws the width Python measured. Shots carry their on-screen box and their source size. That is what lets QA check the real caption boxes against the safe zone and each other, and the real stretch of every clip, before a frame is rendered. Remotion decides nothing.
 
-**Claude plans in words, not seconds.** A cut is "start this shot on word 15 of beat 0", and the start point inside the clip is in clip seconds. Claude sees each word's spoken time and each clip's timed moments, so it can put the roast-date stamp on screen while the narration says "roast date". Because cuts are word indexes, an approved plan survives re-voicing; if the new timing would break a rule, the render stops and says which.
+**Claude plans in words, not seconds.** A cut is "start this shot on word 15 of beat 0", and the start point inside the clip is in clip seconds. Claude sees each word's spoken time and each clip's timed moments, so it can put the roast-date stamp on screen while the narration says "roast date". Because cuts are word indexes, an approved plan survives a new take of the same voice, or another voice with `--voice`; if the new timing would break a rule, the render stops and says which. Editing the script itself (its text or front matter) needs a new plan and a new approval.
 
-**Code checks what code can check.** Every plan is checked against the library and the voice's timings: clips that exist, shots of at least 1.2 s, a start point that leaves enough clip for the shot, no seconds of footage shown twice, emphasis words that are really in the beat. Problems go back to Claude once, as a list. In all three recorded plans Claude's first attempt broke five or six of these rules and its second passed; each storyboard lists what was sent back. Anything still wrong after that is corrected by code and listed separately.
+**Code checks what code can check.** Every plan is checked against the library and the voice's timings: clips that exist, shots of at least 1.2 s, emphasis words that are really in the beat, no seconds of footage shown twice, no cut back into the same clip a fraction of a second away (a stutter), and enough clip for the time a shot really stays on screen. That last one is measured by the same function the timeline cuts with, so the last shot of a beat is checked through the pause after it. Problems go back to Claude once, as a list; anything still wrong after its second answer is corrected by code. Each storyboard lists both. In the three recorded plans, code sent back 1, 2 and 8 problems and then corrected 1, 0 and 5 (mostly by letting a clip keep playing instead of cutting back into it).
 
-**Approval is a hash, not a flag.** `approve` records who approved which plan (its SHA-256). Change the plan, by hand or by planning again, and `render` refuses until someone approves the new one.
+**Approval is a hash, not a flag.** `approve` records who approved which plan (its SHA-256). Change the plan, by hand or by planning again, and `render` refuses until someone approves the new one; tests cover both refusals. The samples' approvals read "sample run": they were approved while the samples were being built. For your videos, `--by` is the person who signed off.
 
 **Sound is mastered and measured outside the browser.** Remotion renders silent video. The mix is built in numpy and ffmpeg: beats on the timeline, the bed set 16 dB under the voice while it speaks and about 8 dB under in the gaps, one gain to -14 LUFS with a true-peak limiter. QA reads the result with ffmpeg's EBU R128 meter and silence detector, then measures the finished MP4 again after AAC encoding.
 
@@ -119,12 +122,13 @@ flowchart LR
 | Silence | the narration has a stretch over 0.6 s below -45 dB (a `pause:` you wrote is allowed) | none | none |
 | Bed | the music sits more than 2.5 dB away from 16 dB under the voice while it speaks | 16.7 dB under | 16.2 dB under |
 | Captions | a page leaves the safe zone, two pages overlap in time, a word runs past its box, or a page covers a title | 18 pages, clear | 47 pages, clear |
-| Resolution | a clip is stretched more than 1.5x at its tightest push | worst 0.80x | worst 1.47x |
+| Resolution | a clip is stretched more than 1.5x at its tightest push | worst 0.58x | worst 1.47x |
+| Footage | a clip runs out before its shot ends, so the frame would freeze | 0.57 s to spare | 0.31 s to spare |
 | File | the MP4's size, frame count or encoded loudness is off | 1142 frames, -14.1 LUFS | 1046 frames, -14.0 LUFS |
 
 The 9:16 safe zone keeps text out of the top 240 px, the bottom 460 px and the right-hand 168 px, where TikTok, Reels and Shorts draw their own interface. A word-match check also warns (it does not fail) when the aligner hears less than 85% of the script exactly, which usually means the voice skipped or garbled something.
 
-The tests seed seven faults into a clean edit and require QA to catch each with the right check: a caption pushed into the platform's caption area, two caption pages on screen at once, a caption on a lower third, a 640x360 clip stretched to fill a 9:16 frame, 1.2 s of dead air, a mix 6 dB too quiet, and a bed only 5 dB under the voice ([`tests/test_qa.py`](tests/test_qa.py)).
+The tests seed eight faults into a clean edit and require QA to catch each with the right check: a caption pushed into the platform's caption area, two caption pages on screen at once, a caption on a lower third, a 640x360 clip stretched to fill a 9:16 frame, a clip that runs out half a second into a longer shot, 1.2 s of dead air, a mix 6 dB too quiet, and a bed only 5 dB under the voice ([`tests/test_qa.py`](tests/test_qa.py)).
 
 ### A real failure
 
@@ -138,7 +142,7 @@ The phone recordings are 780 px wide. Filling a 1080 px frame takes 1.38x, and t
 
 ## The sample runs
 
-A cold run on an Apple-silicon laptop: beats voiced from scratch, the approved plans kept, both formats rendered (the explainer is 16:9 only).
+On an Apple-silicon laptop. Voice and word timing are from a cold run, every beat voiced from scratch; the render times are from the latest render, on a laptop busy with other work (the explainer is 16:9 only).
 
 | | Hearthwood (studio) | Dew Theory (bold) | Explainer (studio, 16:9 only) |
 |---|---:|---:|---:|
@@ -147,11 +151,11 @@ A cold run on an Apple-silicon laptop: beats voiced from scratch, the approved p
 | Voice, Kokoro on the CPU | 12.4 s | 11.6 s | 22.2 s |
 | Word timing, faster-whisper base.en (includes loading it) | 17.3 s | 26.1 s | 12.6 s |
 | Words heard exactly | 97% | 100% | 99% |
-| Plan, Claude Sonnet 5.5 (recorded) | $0.051, 2 calls, 8,855 in / 3,308 out | $0.044, 2 calls, 7,735 in / 2,838 out | $0.076, 2 calls, 10,536 in / 5,502 out |
-| Shots | 11 | 13 | 13 |
-| Render | 132 s, 9:16 + 16:9 | 166 s, 9:16 + 16:9 | 103 s, 16:9 |
+| Plan, Claude Sonnet 5.5 (recorded) | $0.052, 2 calls, 8,933 in / 3,410 out | $0.042, 2 calls, 7,847 in / 2,618 out | $0.115, 2 calls, 11,159 in / 9,289 out |
+| Shots on screen | 8 | 11 | 11 |
+| Render | 245 s, 9:16 + 16:9 | 277 s, 9:16 + 16:9 | 91 s, 16:9 |
 
-The numbers come from `out/run.json`, the QA reports and the cassettes; [`scripts/build_site.py`](scripts/build_site.py) builds the Pages site from the same files.
+The numbers come from each sample's `run.json`, the QA reports and the cassettes; [`scripts/build_site.py`](scripts/build_site.py) builds the Pages site from the same files.
 
 ## Voices
 
@@ -165,18 +169,20 @@ The numbers come from `out/run.json`, the QA reports and the cassettes; [`script
 
 | Planner | When | What it is |
 |---|---|---|
-| `claude` | `ANTHROPIC_API_KEY` is set | `claude-sonnet-5-5` with structured output (`output_config.format`), effort `medium`. Spend is capped per plan (`--max-usd`, default $1); a plan costs about five cents. |
+| `claude` | `ANTHROPIC_API_KEY` is set | `claude-sonnet-5-5` with structured output (`output_config.format`), effort `medium`. Before each call, its worst case (the prompt's size plus all of `max_tokens` out) is added to what the plan has spent; a call that could pass `--max-usd` (default $1) is not sent. A plan costs five to twelve cents. |
 | `replay` | `--planner replay` | Rebuilds the request from the recorded timings, checks it is identical to the cassette, and returns the recorded answer. No key, no network. |
-| `rules` | no key | A deterministic stand-in that matches words to clip tags, one clip per sentence. It is not a model; it exists so the tests and a keyless first run have a plan. |
+| `rules` | no key | A deterministic stand-in that matches words to clip tags, one clip per sentence. It is not a model; it exists so the tests and a keyless first run have a plan. It never silently replaces an out-of-date Claude plan: that needs a key or an explicit `--planner rules`. |
 
 ## Limits
 
-- Each sample's library has eight clips. The whole library goes into the prompt; there is no search step yet, so past a few hundred clips you would want one.
+- Each sample's library has seven or eight clips. The whole library goes into the prompt; there is no search step yet, so past a few hundred clips you would want one.
 - Clips come from a local folder. There is no stock-footage source yet; a Pexels search would slot in next to the library.
 - Captions are English. Kokoro's other languages and Whisper's multilingual models would need the caption font and the word matcher checked per language.
 - Word timings are Whisper's, good to roughly a tenth of a second; there is no forced aligner refining them.
-- The renderer needs Node and downloads Chrome Headless Shell on first use. A 40-second short takes about a minute per format on a laptop.
+- Run it from a clone: the renderer is found next to the Python package (`render/`), so a pip-installed copy can plan and check but not render. It needs Node and downloads Chrome Headless Shell on first use. A 40-second short takes one to two minutes per format on a laptop.
 - The storyboard is a static page; approval is the `approve` command, not a button.
+- The bold preset puts its big captions over full-bleed footage, so they can sit on top of text in a screen recording (the Dew Theory hero shows it). QA checks captions against titles and the safe zone, not against what is inside the footage.
+- The samples are cut from screen recordings, because that is the footage I own. Product and lifestyle clips go in the same `library.yaml`.
 - Remotion is free for individuals and companies of up to three people; larger companies need a [Remotion company license](https://www.remotion.dev/license).
 
 ## Layout
@@ -189,6 +195,8 @@ site/             the GitHub Pages site, built by scripts/build_site.py
 tests/            unit tests, the seeded QA faults, cassette replays, and an end-to-end render (pytest -m e2e)
 ```
 
-The footage in `samples/footage/` is screen recordings of the Hearthwood Coffee and Dew Theory Shopify stores, built by the author, and, for the explainer, of voicecut's own terminal output, storyboards, site and renders. The Bjork Grotesk typeface is the author's; Geist Mono is under the SIL Open Font License. The music beds are synthesised (no samples).
+The footage in `samples/footage/` is screen recordings of the Hearthwood Coffee and Dew Theory Shopify stores, built by the author, and, for the explainer, of voicecut's own terminal output, storyboards, site and renders. The music beds are synthesised (no samples).
+
+The MIT license covers the code. Two assets are not covered by it: the Bjork Grotesk font files and the handwritten signature (`src/voicecut/assets/signature.svg`, `render/src/parts/name-paths.ts`) are the author's own, included so the samples render. For your own videos, put your faces in `src/voicecut/assets/fonts/` (the caption face is named per preset) and leave `signature:` off. Geist Mono is under the SIL Open Font License.
 
 MIT license. Built by [Isaiah Bjorklund](https://isaiahbjork.com).
