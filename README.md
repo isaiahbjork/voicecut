@@ -4,7 +4,7 @@ Script in, narrated and captioned video out. A Python CLI that voices a markdown
 
 <p align="center"><img src="docs/flow.gif" width="900" alt="The Hearthwood sample: the markdown script, the storyboard with a frame from every planned shot, the 9:16 and 16:9 renders playing side by side with word-by-word captions, and the QA report: every check passed, -14.0 LUFS, bed 16.7 dB under the voice."></p>
 
-**[Watch the two sample shorts](https://isaiahbjork.github.io/voicecut/)** (both formats, with their storyboards and QA) · [Hearthwood storyboard](https://isaiahbjork.github.io/voicecut/storyboards/hearthwood.html) · [Dew Theory storyboard](https://isaiahbjork.github.io/voicecut/storyboards/dew-theory.html)
+**[Watch the two sample shorts and the explainer](https://isaiahbjork.github.io/voicecut/)** (both formats, with their storyboards and QA) · [Hearthwood storyboard](https://isaiahbjork.github.io/voicecut/storyboards/hearthwood.html) · [Dew Theory storyboard](https://isaiahbjork.github.io/voicecut/storyboards/dew-theory.html)
 
 - **Local voice by default.** Kokoro-82M runs on the CPU with no key and no account. Fish Audio works on your own key. Audio is cached per beat, so editing one line re-voices one beat.
 - **Captions timed to the word.** faster-whisper hears each beat, and its timings are laid onto the script's own words, so captions say "Hearthwood" and "$124" even when the recogniser hears "Harthwood" and "one hundred twenty-four dollars".
@@ -12,6 +12,8 @@ Script in, narrated and captioned video out. A Python CLI that voices a markdown
 - **QA fails the render, with the reason.** Loudness, true peak, dead air, how far the music sits under the voice, captions outside the safe zone or on top of each other, and clips stretched past their resolution. A render that fails ships nothing.
 
 The two samples are 35 to 40 second shorts about two Shopify stores I built, cut from screen recordings of those stores. Both were planned by Claude Sonnet 5.5, for $0.09 in total, rendered by this repo, and passed QA. The first render of one of them did not; [that story is below](#a-real-failure).
+
+The [58-second explainer](https://isaiahbjork.github.io/voicecut/#explainer) is voicecut's own output too: its script is [`samples/explainer/script.md`](samples/explainer/script.md), its b-roll is recordings of this repo's terminal, storyboards and site, and Claude planned it for $0.076.
 
 ## Quickstart
 
@@ -101,7 +103,7 @@ flowchart LR
 
 **Claude plans in words, not seconds.** A cut is "start this shot on word 15 of beat 0", and the start point inside the clip is in clip seconds. Claude sees each word's spoken time and each clip's timed moments, so it can put the roast-date stamp on screen while the narration says "roast date". Because cuts are word indexes, an approved plan survives re-voicing; if the new timing would break a rule, the render stops and says which.
 
-**Code checks what code can check.** Every plan is checked against the library and the voice's timings: clips that exist, shots of at least 1.2 s, a start point that leaves enough clip for the shot, no seconds of footage shown twice, emphasis words that are really in the beat. Problems go back to Claude once, as a list. In both recorded samples Claude's first plan broke five of these rules and its second passed; each storyboard lists the five. Anything still wrong after that is corrected by code and listed separately.
+**Code checks what code can check.** Every plan is checked against the library and the voice's timings: clips that exist, shots of at least 1.2 s, a start point that leaves enough clip for the shot, no seconds of footage shown twice, emphasis words that are really in the beat. Problems go back to Claude once, as a list. In all three recorded plans Claude's first attempt broke five or six of these rules and its second passed; each storyboard lists what was sent back. Anything still wrong after that is corrected by code and listed separately.
 
 **Approval is a hash, not a flag.** `approve` records who approved which plan (its SHA-256). Change the plan, by hand or by planning again, and `render` refuses until someone approves the new one.
 
@@ -136,18 +138,18 @@ The phone recordings are 780 px wide. Filling a 1080 px frame takes 1.38x, and t
 
 ## The sample runs
 
-A cold run on an Apple-silicon laptop: beats voiced from scratch, the approved plans kept, both formats rendered.
+A cold run on an Apple-silicon laptop: beats voiced from scratch, the approved plans kept, both formats rendered (the explainer is 16:9 only).
 
-| | Hearthwood (studio) | Dew Theory (bold) |
-|---|---:|---:|
-| Narration | 95 words, 5 beats | 94 words, 5 beats |
-| Video | 38.1 s | 34.9 s |
-| Voice, Kokoro on the CPU | 12.4 s | 11.6 s |
-| Word timing, faster-whisper base.en (includes loading it) | 17.3 s | 26.1 s |
-| Words heard exactly | 97% | 100% |
-| Plan, Claude Sonnet 5.5 (recorded) | $0.051, 2 calls, 8,855 in / 3,308 out | $0.044, 2 calls, 7,735 in / 2,838 out |
-| Shots | 11 | 13 |
-| Render, 9:16 + 16:9 | 132 s | 166 s |
+| | Hearthwood (studio) | Dew Theory (bold) | Explainer (studio, 16:9 only) |
+|---|---:|---:|---:|
+| Narration | 95 words, 5 beats | 94 words, 5 beats | 145 words, 8 beats |
+| Video | 38.1 s | 34.9 s | 58.4 s |
+| Voice, Kokoro on the CPU | 12.4 s | 11.6 s | 22.2 s |
+| Word timing, faster-whisper base.en (includes loading it) | 17.3 s | 26.1 s | 12.6 s |
+| Words heard exactly | 97% | 100% | 99% |
+| Plan, Claude Sonnet 5.5 (recorded) | $0.051, 2 calls, 8,855 in / 3,308 out | $0.044, 2 calls, 7,735 in / 2,838 out | $0.076, 2 calls, 10,536 in / 5,502 out |
+| Shots | 11 | 13 | 13 |
+| Render | 132 s, 9:16 + 16:9 | 166 s, 9:16 + 16:9 | 103 s, 16:9 |
 
 The numbers come from `out/run.json`, the QA reports and the cassettes; [`scripts/build_site.py`](scripts/build_site.py) builds the Pages site from the same files.
 
@@ -155,7 +157,7 @@ The numbers come from `out/run.json`, the QA reports and the cassettes; [`script
 
 | Voice | Spec | Key | Notes |
 |---|---|---|---|
-| Kokoro-82M (Apache-2.0) | `kokoro:am_michael`, `kokoro:af_heart@1.1` | none | Runs on the CPU through kokoro-onnx; the English voices. Used for both samples. |
+| Kokoro-82M (Apache-2.0) | `kokoro:am_michael`, `kokoro:af_heart@1.1` | none | Runs on the CPU through kokoro-onnx; the English voices. Used for all three samples. |
 | Fish Audio | `fish:<voice id>` | `FISH_API_KEY` | `POST /v1/tts` with the `s3-pro` model (set `FISH_MODEL` to change it). Written against Fish's documentation and tested against fixtures built from it; it has not been run against the live service from this repo. Use library voices cleared for commercial use, or your own clone. |
 | Test voice | `test` | none | Tone bursts, one per word, with exact timings. Not speech: it lets the tests run the whole pipeline without models. |
 
@@ -182,11 +184,11 @@ The numbers come from `out/run.json`, the QA reports and the cassettes; [`script
 ```
 src/voicecut/     the pipeline (Python)
 render/           the Remotion painter (TypeScript) and render.mjs
-samples/          two scripts with their libraries, recorded plans, storyboards and QA; footage/ holds the clips
+samples/          three scripts (two shorts, the explainer) with libraries, recorded plans, storyboards and QA; footage/ holds the clips
 site/             the GitHub Pages site, built by scripts/build_site.py
 tests/            unit tests, the seeded QA faults, cassette replays, and an end-to-end render (pytest -m e2e)
 ```
 
-The footage in `samples/footage/` is screen recordings of the Hearthwood Coffee and Dew Theory Shopify stores, built by the author. The Bjork Grotesk typeface is the author's; Geist Mono is under the SIL Open Font License. The music beds are synthesised (no samples).
+The footage in `samples/footage/` is screen recordings of the Hearthwood Coffee and Dew Theory Shopify stores, built by the author, and, for the explainer, of voicecut's own terminal output, storyboards, site and renders. The Bjork Grotesk typeface is the author's; Geist Mono is under the SIL Open Font License. The music beds are synthesised (no samples).
 
 MIT license. Built by [Isaiah Bjorklund](https://isaiahbjork.com).
