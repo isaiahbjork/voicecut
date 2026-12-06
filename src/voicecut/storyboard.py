@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .align import Word
 from .library import Library
-from .plan import Plan
+from .plan import Pacing, Plan, screen_spans
 from .script import Script, norm_word
 
 
@@ -59,7 +59,11 @@ def write_storyboard(
     approval: str | None,
     sent_back: list[str] | None = None,
     script_ref: str = "script.md",
+    pace: Pacing | None = None,
+    still_open: list[str] | None = None,
 ) -> Path:
+    """`pace` gives each shot's real time on screen (the timeline's); `still_open` is what the checks still find
+    in the final plan, after code's corrections, for the person approving to decide on."""
     e = html.escape
     planner = (
         "Claude (" + (plan.model or "") + ")"
@@ -73,6 +77,8 @@ def write_storyboard(
         else '<span class="wait">Waiting for approval</span>'
     )
     rows = []
+    held = [sp.end - sp.start for sp in screen_spans(plan.beats, words, pace)] if pace else None
+    n = 0
     for bp, beat, ws, dur in zip(plan.beats, script.beats, words, durations, strict=True):
         emph = {norm_word(x) for x in bp.emphasis}
         cut_at = {s.at_word: i for i, s in enumerate(bp.shots)}
@@ -86,10 +92,12 @@ def write_storyboard(
             c = lib.get(s.clip)
             t0 = ws[s.at_word].start
             t1 = ws[bp.shots[i + 1].at_word].start if i + 1 < len(bp.shots) else ws[-1].end
+            on_screen = held[n] if held else t1 - t0
+            n += 1
             img = frame_jpeg(c.path, min(c.duration - 0.05, s.clip_from + 0.4))
             shots.append(
                 f'<figure><img src="{img}" alt="{e(s.clip)} at {s.clip_from:.1f}s"><figcaption>'
-                f'<span class="n">{i + 1}</span><code>{e(s.clip)}</code> from {s.clip_from:.1f}s · {t1 - t0:.1f}s on screen'
+                f'<span class="n">{i + 1}</span><code>{e(s.clip)}</code> from {s.clip_from:.1f}s · {on_screen:.1f}s on screen'
                 f"<br><span class='why'>{e(s.why)}</span></figcaption></figure>"
             )
         extras = []
@@ -105,7 +113,15 @@ def write_storyboard(
   <div class="shots">{"".join(shots)}</div>
   <ul class="meta">{"".join(extras)}</ul>
 </section>""")
-    fixes = "".join(f"<li>{e(f)}</li>" for f in plan.fixes) or "<li>Nothing: the final plan passed every check.</li>"
+    fixes = "".join(f"<li>{e(f)}</li>" for f in plan.fixes) or "<li>Nothing.</li>"
+    if still_open:
+        verdict = (
+            "<h2>Still open</h2><p class='note'>Code could not correct these. Decide before approving:</p><ul>"
+            + "".join(f"<li>{e(x)}</li>" for x in still_open)
+            + "</ul>"
+        )
+    else:
+        verdict = "<p class='note'>The final plan passes every check.</p>"
     review = ""
     if sent_back:
         review = (
@@ -147,7 +163,7 @@ figcaption{{padding:10px 12px;font-size:13px;color:var(--muted)}}figcaption code
 <div class="facts">{status}</div></div>
 {"".join(rows)}
 {review}
-<section class="fixes"><h2>Corrected by code after planning</h2><ul>{fixes}</ul></section>
+<section class="fixes"><h2>Corrected by code after planning</h2><ul>{fixes}</ul>{verdict}</section>
 <div class="approve">Approve this plan: voicecut approve {e(script_ref)} --by "Your Name"</div>
 </main></body></html>
 """)

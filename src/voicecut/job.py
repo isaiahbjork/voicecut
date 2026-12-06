@@ -186,9 +186,11 @@ class Job:
                 (self.dir / "plan.words.json").write_text(json.dumps(recorded) + "\n")
         self.plan_path.write_text(plan.model_dump_json(indent=1) + "\n")
         self.note("plan_s", time.time() - t)
+        still = check_plan(plan.beats, self.script, self.library, self.words(), self.pacing())
         say(
             f"plan    {plan.planner} plan {plan.sha256()[:12]} in {time.time() - t:.1f}s"
             + (f", {len(plan.fixes)} corrected by code" if plan.fixes else "")
+            + (f", {len(still)} still open (listed on the storyboard)" if still else "")
         )
         self.storyboard(plan)
         return plan
@@ -255,6 +257,8 @@ class Job:
             by,
             sent_back,
             ref,
+            self.pacing(),
+            check_plan(plan.beats, self.script, self.library, self.words(), self.pacing()),
         )
 
     def approval(self) -> dict[str, str] | None:
