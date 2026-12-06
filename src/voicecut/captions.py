@@ -17,8 +17,37 @@ from .config import Box, Captions, Format
 from .script import norm_word
 
 REF = 1000  # measure at a large size, then scale: hinting rounds advances at small sizes
-FUNCTION_WORDS = {"a", "an", "the", "of", "to", "and", "or", "with", "its", "in", "on", "at", "for", "from", "by",
-                  "into", "out", "up", "is", "are", "it", "that", "so", "but", "as", "then", "this", "your", "our"}
+FUNCTION_WORDS = {
+    "a",
+    "an",
+    "the",
+    "of",
+    "to",
+    "and",
+    "or",
+    "with",
+    "its",
+    "in",
+    "on",
+    "at",
+    "for",
+    "from",
+    "by",
+    "into",
+    "out",
+    "up",
+    "is",
+    "are",
+    "it",
+    "that",
+    "so",
+    "but",
+    "as",
+    "then",
+    "this",
+    "your",
+    "our",
+}
 
 
 @dataclass(frozen=True)
@@ -133,8 +162,9 @@ def _chunks(words: list[TimedWord]) -> list[list[int]]:
     return [c for c in out if c]
 
 
-def _break(chunk: list[int], widths: list[float], words: list[TimedWord], style: Captions, space: float,
-           max_line: float) -> list[list[TimedWord]]:
+def _break(
+    chunk: list[int], widths: list[float], words: list[TimedWord], style: Captions, space: float, max_line: float
+) -> list[list[TimedWord]]:
     """Choose page breaks inside one sentence by cost: pages near a comfortable length, ending on punctuation
     rather than on "the" or "of", and not running across a pause."""
     n = len(chunk)
@@ -166,6 +196,7 @@ def _break(chunk: list[int], widths: list[float], words: list[TimedWord], style:
 
 def _balance(words: list[PlacedWord], space: float, max_line: float, line_h: float) -> list[Line] | None:
     """Split one page's words into two lines of similar width (no one-word second line)."""
+
     def width(ws: list[PlacedWord]) -> float:
         return sum(w.w for w in ws) + space * (len(ws) - 1)
 
@@ -197,14 +228,14 @@ def _page(lines: list[Line], style: Captions, fmt: Format, size: float, line_h: 
         for w in ln.words:
             w.x += off + style.pad_x
         ln.y += style.pad_y
-    w = inner_w + 2 * style.pad_x
-    h = len(lines) * line_h + 2 * style.pad_y
+    box_w = inner_w + 2 * style.pad_x
+    box_h = len(lines) * line_h + 2 * style.pad_y
     safe = fmt.safe
     cx = safe.x + safe.w / 2
     cy = safe.y + style.anchor[fmt.aspect] * safe.h
-    y = min(max(cy - h / 2, safe.y), safe.bottom - h)
+    y = min(max(cy - box_h / 2, safe.y), safe.bottom - box_h)
     start = lines[0].words[0].start
-    return Page(start=start, end=start, box=Box(x=cx - w / 2, y=y, w=w, h=h), lines=lines)
+    return Page(start=start, end=start, box=Box(x=cx - box_w / 2, y=y, w=box_w, h=box_h), lines=lines)
 
 
 def mark_emphasis(words: list[TimedWord], emphasis_by_beat: dict[int, list[str]]) -> list[TimedWord]:

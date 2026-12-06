@@ -1,0 +1,148 @@
+{
+ "planner": "claude",
+ "model": "claude-sonnet-5-5",
+ "script_sha256": "afad743b70655f4fe56ac9118b62a5444211707ba0d4718a6e8e9de1df865074",
+ "library_sha256": "a350566b0b6843b63fe1bf322ca611da2deb95f8772be66ffbcfcb1b50529d18",
+ "beats": [
+  {
+   "beat": 0,
+   "search": [
+    "coffee roaster drum",
+    "roasting beans",
+    "coffee bag roast date"
+   ],
+   "emphasis": [
+    "twelve",
+    "bag",
+    "date"
+   ],
+   "shots": [
+    {
+     "clip": "story",
+     "at_word": 0,
+     "clip_from": 0.8,
+     "why": "'Twelve kilos at a time' headline and chart while the narration says twelve kilos"
+    },
+    {
+     "clip": "home-roaster",
+     "at_word": 7,
+     "clip_from": 0.0,
+     "why": "Home page hero beside the roaster as the page starts at the drum"
+    },
+    {
+     "clip": "home-roaster",
+     "at_word": 15,
+     "clip_from": 2.7,
+     "why": "Roast-date stamp on the bag, then the line-up of bags, as the scroll continues"
+    }
+   ]
+  },
+  {
+   "beat": 1,
+   "search": [
+    "coffee bag labels",
+    "packaging design colour",
+    "mountain skyline illustration"
+   ],
+   "emphasis": [
+    "code",
+    "colour",
+    "skyline"
+   ],
+   "shots": [
+    {
+     "clip": "labels",
+     "at_word": 0,
+     "clip_from": 0.0,
+     "why": "Blue Ethiopia label with its code and skyline as each coffee gets a code"
+    },
+    {
+     "clip": "labels",
+     "at_word": 5,
+     "clip_from": 1.9,
+     "why": "Kenya purple then Colombia red labels show the colour and skyline swaps"
+    },
+    {
+     "clip": "labels",
+     "at_word": 15,
+     "clip_from": 5.4,
+     "why": "Guatemala green label while elevation data is mentioned"
+    }
+   ]
+  },
+  {
+   "beat": 2,
+   "search": [
+    "product page buy box",
+    "coffee origin details",
+    "roast profile chart"
+   ],
+   "emphasis": [
+    "buy",
+    "altitude",
+    "curve"
+   ],
+   "shots": [
+    {
+     "clip": "product",
+     "at_word": 0,
+     "clip_from": 0.0,
+     "why": "Buy box beside the bag where the product page opens"
+    },
+    {
+     "clip": "product",
+     "at_word": 7,
+     "clip_from": 4.6,
+     "why": "Origin, altitude and process details, then the roast curve chart as it is named"
+    }
+   ]
+  },
+  {
+   "beat": 3,
+   "search": [
+    "pour-over coffee kit",
+    "coffee bundle cart",
+    "online checkout upsell"
+   ],
+   "emphasis": [
+    "kit",
+    "checkout"
+   ],
+   "shots": [
+    {
+     "clip": "kit",
+     "at_word": 0,
+     "clip_from": 0.0,
+     "why": "Pour-over kit photo with the bag swapping colour as the kit and bundles are named"
+    },
+    {
+     "clip": "checkout",
+     "at_word": 9,
+     "clip_from": 4.0,
+     "why": "Cart drawer with tiers and mug add-on, built in up to checkout"
+    }
+   ]
+  },
+  {
+   "beat": 4,
+   "search": [
+    "phone website scrolling",
+    "mobile page speed",
+    "Lighthouse score"
+   ],
+   "emphasis": [
+    "phone",
+    "ninety-eight"
+   ],
+   "shots": [
+    {
+     "clip": "mobile-home",
+     "at_word": 0,
+     "clip_from": 5.0,
+     "why": "The site on a phone, scrolling through the line-up of bags"
+    }
+   ]
+  }
+ ],
+ "fixes": []
+}

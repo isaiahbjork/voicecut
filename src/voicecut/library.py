@@ -86,11 +86,20 @@ def probe(path: Path) -> tuple[int, int, float, float]:
     try:
         out = subprocess.run(
             [
-                "ffprobe", "-v", "error", "-select_streams", "v:0",
-                "-show_entries", "stream=width,height,avg_frame_rate:format=duration",
-                "-of", "json", str(path),
+                "ffprobe",
+                "-v",
+                "error",
+                "-select_streams",
+                "v:0",
+                "-show_entries",
+                "stream=width,height,avg_frame_rate:format=duration",
+                "-of",
+                "json",
+                str(path),
             ],
-            capture_output=True, text=True, check=True,
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout
     except FileNotFoundError as e:
         raise ToolMissing("ffprobe not found; install ffmpeg (brew install ffmpeg / apt install ffmpeg)") from e

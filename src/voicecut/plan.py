@@ -23,7 +23,7 @@ import os
 import re
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -139,7 +139,7 @@ def describe_inputs(script: Script, lib: Library, words: list[list[Word]], style
     for beat, ws in zip(script.beats, words, strict=True):
         t0 = ws[0].start if ws else 0.0
         hints = f" | editor's hints: {', '.join(beat.broll)}" if beat.broll else ""
-        out.append(f"\nBeat {beat.index} \"{beat.title}\" ({beat_spans(words)[beat.index]:.1f}s){hints}")
+        out.append(f'\nBeat {beat.index} "{beat.title}" ({beat_spans(words)[beat.index]:.1f}s){hints}')
         if beat.on_screen:
             out.append(f"on-screen headline: {beat.on_screen}")
         out.append(" ".join(f"{i}:{w.text}@{w.start - t0:.1f}" for i, w in enumerate(ws)))
@@ -156,18 +156,25 @@ def describe_inputs(script: Script, lib: Library, words: list[list[Word]], style
 # --- validation ---------------------------------------------------------------------------------
 
 
-def check_plan(beats: list[BeatPlan], script: Script, lib: Library, words: list[list[Word]],
-               min_shot: float) -> list[str]:
-    """Problems with a plan, in words a planner can act on. Empty means valid."""
+def check_plan(
+    beats: list[BeatPlan], script: Script, lib: Library, words: list[list[Word]], min_shot: float, strict: bool = True
+) -> list[str]:
+    """Problems with a plan, in words a planner can act on. Empty means valid.
+
+    `strict=False` skips the two style rules (repeated footage, emphasis words) and keeps only what would
+    break a render; that is what an approved plan is re-checked against when the voice is re-timed.
+    """
     problems: list[str] = []
     if [b.beat for b in beats] != [b.index for b in script.beats]:
-        problems.append(f"beats must be exactly {[b.index for b in script.beats]} in order; got {[b.beat for b in beats]}")
+        problems.append(
+            f"beats must be exactly {[b.index for b in script.beats]} in order; got {[b.beat for b in beats]}"
+        )
         return problems
     used: list[tuple[str, float, float, int]] = []
     for bp, ws in zip(beats, words, strict=True):
         n = len(ws)
         known = {norm_word(w.text) for w in ws}
-        for e in bp.emphasis:
+        for e in bp.emphasis if strict else []:
             if norm_word(e) not in known:
                 problems.append(f"beat {bp.beat}: emphasis {e!r} is not a word in that beat")
         last = -1
@@ -187,12 +194,16 @@ def check_plan(beats: list[BeatPlan], script: Script, lib: Library, words: list[
                 problems.append(f"{where}: lasts {length:.2f}s; shots must be at least {min_shot}s")
             clip = lib.get(s.clip)
             if s.clip_from + length > clip.duration + 0.05:
-                problems.append(f"{where}: {s.clip} is {clip.duration:.1f}s long, so a {length:.1f}s shot cannot "
-                                f"start at {s.clip_from:.1f}s (latest start {max(0, clip.duration - length):.1f}s)")
-            for c, a, b, beat in used:
+                problems.append(
+                    f"{where}: {s.clip} is {clip.duration:.1f}s long, so a {length:.1f}s shot cannot "
+                    f"start at {s.clip_from:.1f}s (latest start {max(0, clip.duration - length):.1f}s)"
+                )
+            for c, a, b, beat in used if strict else []:
                 if c == s.clip and s.clip_from < b - 0.25 and a < s.clip_from + length - 0.25:
-                    problems.append(f"{where}: shows {c} {s.clip_from:.1f}-{s.clip_from + length:.1f}s, "
-                                    f"which beat {beat} already showed ({a:.1f}-{b:.1f}s)")
+                    problems.append(
+                        f"{where}: shows {c} {s.clip_from:.1f}-{s.clip_from + length:.1f}s, "
+                        f"which beat {beat} already showed ({a:.1f}-{b:.1f}s)"
+                    )
                     break
             used.append((s.clip, s.clip_from, s.clip_from + length, bp.beat))
     return problems
@@ -208,6 +219,7 @@ def shot_length(bp: BeatPlan, k: int, ws: list[Word]) -> float:
 def repair(beats: list[BeatPlan], script: Script, lib: Library, words: list[list[Word]], min_shot: float) -> list[str]:
     """Correct what is still wrong after the planner's last answer. Returns what was changed."""
     fixes: list[str] = []
+    used: list[tuple[str, float, float]] = []
     for bp, ws in zip(beats, words, strict=True):
         known = {norm_word(w.text): w.text for w in ws}
         keep = [e for e in bp.emphasis if norm_word(e) in known]
@@ -238,8 +250,23 @@ def repair(beats: list[BeatPlan], script: Script, lib: Library, words: list[list
             clip, length = lib.get(s.clip), shot_length(bp, k, ws)
             latest = max(0.0, clip.duration - length)
             if s.clip_from > latest + 0.05:
-                fixes.append(f"beat {bp.beat}: {s.clip} start moved {s.clip_from:.1f}s -> {latest:.1f}s to fit the shot")
+                fixes.append(
+                    f"beat {bp.beat}: {s.clip} start moved {s.clip_from:.1f}s -> {latest:.1f}s to fit the shot"
+                )
                 s.clip_from = round(latest, 2)
+            for c, a, b in used:  # the same seconds shown twice: move to free footage if the clip has any
+                if c == s.clip and s.clip_from < b - 0.25 and a < s.clip_from + length - 0.25:
+                    spots = [
+                        t
+                        for t in (b, a - length)
+                        if 0 <= t <= latest + 1e-6
+                        and not any(c2 == s.clip and t < b2 - 0.25 and a2 < t + length - 0.25 for c2, a2, b2 in used)
+                    ]
+                    if spots:
+                        fixes.append(f"beat {bp.beat}: {s.clip} moved to {spots[0]:.1f}s so no seconds repeat")
+                        s.clip_from = round(spots[0], 2)
+                    break
+            used.append((s.clip, s.clip_from, s.clip_from + length))
     return fixes
 
 
@@ -249,10 +276,13 @@ def repair(beats: list[BeatPlan], script: Script, lib: Library, words: list[list
 def plan_rules(script: Script, lib: Library, words: list[list[Word]], min_shot: float, max_shot: float = 5.5) -> Plan:
     """Deterministic stand-in: one clip per sentence (long sentences split), picked by word overlap with the
     clip's tags and notes, each clip played forward from where it was last left so no seconds repeat."""
+
     def toks(s: str) -> set[str]:
         return {norm_word(t) for t in re.split(r"[\s,/|]+", s) if len(norm_word(t)) > 2}
 
-    clip_toks = {c.id: toks(" ".join([c.info.about, *c.info.tags, *(m.note for m in c.info.moments)])) for c in lib.clips}
+    clip_toks = {
+        c.id: toks(" ".join([c.info.about, *c.info.tags, *(m.note for m in c.info.moments)])) for c in lib.clips
+    }
     cursor = {c.id: 0.0 for c in lib.clips}
     out: list[BeatPlan] = []
     for beat, ws in zip(script.beats, words, strict=True):
@@ -273,8 +303,14 @@ def plan_rules(script: Script, lib: Library, words: list[list[Word]], min_shot: 
             cursor[clip.id] = start + length + 0.3
         nums = [w.text for w in ws if any(ch.isdigit() for ch in w.text)]
         longest = max(ws, key=lambda w: len(norm_word(w.text))).text if ws else ""
-        out.append(BeatPlan(beat=beat.index, search=list(beat.broll) or [beat.title.lower()],
-                            emphasis=(nums or [longest])[:2], shots=shots))
+        out.append(
+            BeatPlan(
+                beat=beat.index,
+                search=list(beat.broll) or [beat.title.lower()],
+                emphasis=(nums or [longest])[:2],
+                shots=shots,
+            )
+        )
     fixes = repair(out, script, lib, words, min_shot)
     return Plan(planner="rules", script_sha256=script.sha256, library_sha256=library_sha(lib), beats=out, fixes=fixes)
 
@@ -308,13 +344,22 @@ class Cassette:
 
     def save(self) -> None:
         total = sum(e["cost_usd"] for e in self.exchanges)
-        self.path.write_text(json.dumps({"exchanges": self.exchanges, "total_cost_usd": round(total, 6)}, indent=1) + "\n")
+        self.path.write_text(
+            json.dumps({"exchanges": self.exchanges, "total_cost_usd": round(total, 6)}, indent=1) + "\n"
+        )
 
 
 def cost(model: str, usage: dict[str, Any]) -> float:
     pi, po, pw, pr = PRICES.get(model, PRICES["claude-sonnet-5-5"])
-    return (usage.get("input_tokens", 0) * pi + usage.get("output_tokens", 0) * po
-            + (usage.get("cache_creation_input_tokens") or 0) * pw + (usage.get("cache_read_input_tokens") or 0) * pr) / 1e6
+    return (
+        float(
+            usage.get("input_tokens", 0) * pi
+            + usage.get("output_tokens", 0) * po
+            + (usage.get("cache_creation_input_tokens") or 0) * pw
+            + (usage.get("cache_read_input_tokens") or 0) * pr
+        )
+        / 1e6
+    )
 
 
 Sender = Callable[[dict[str, Any]], dict[str, Any]]
@@ -339,13 +384,21 @@ def live_sender() -> Sender:
             raise PlanError(f"Claude API error {e.status_code}: {e.message}") from e
         except anthropic.APIConnectionError as e:
             raise PlanError(f"could not reach the Claude API: {e}") from e
-        return msg.to_dict()
+        return cast(dict[str, Any], msg.to_dict())
 
     return send
 
 
-def plan_claude(script: Script, lib: Library, words: list[list[Word]], min_shot: float, cassette: Cassette,
-                mode: Literal["live", "replay"], max_usd: float = 1.0, style: str = "") -> Plan:
+def plan_claude(
+    script: Script,
+    lib: Library,
+    words: list[list[Word]],
+    min_shot: float,
+    cassette: Cassette,
+    mode: Literal["live", "replay"],
+    max_usd: float = 1.0,
+    style: str = "",
+) -> Plan:
     send = live_sender() if mode == "live" else None
     if mode == "live":
         cassette.exchanges = []
@@ -365,16 +418,25 @@ def plan_claude(script: Script, lib: Library, words: list[list[Word]], min_shot:
                 raise PlanError(f"{cassette.path}: the recording ends before exchange {attempt + 1}")
             rec = cassette.exchanges[attempt]
             if rec["request_sha256"] != Cassette.key(request):
-                raise PlanError(f"{cassette.path}: exchange {attempt + 1} no longer matches; "
-                                + _what_changed(rec["request"], request) + ". Record again with --planner claude")
+                raise PlanError(
+                    f"{cassette.path}: exchange {attempt + 1} no longer matches; "
+                    + _what_changed(rec["request"], request)
+                    + ". Record again with --planner claude"
+                )
             response = rec["response"]
         else:
             assert send is not None
             response = send(request)
             usd = cost(MODEL, response.get("usage", {}))
             spent += usd
-            cassette.exchanges.append({"request_sha256": Cassette.key(request), "request": request,
-                                       "response": response, "cost_usd": round(usd, 6)})
+            cassette.exchanges.append(
+                {
+                    "request_sha256": Cassette.key(request),
+                    "request": request,
+                    "response": response,
+                    "cost_usd": round(usd, 6),
+                }
+            )
             cassette.save()
         if response.get("stop_reason") == "refusal":
             raise PlanError("Claude declined to plan this script (stop_reason refusal)")
@@ -392,13 +454,21 @@ def plan_claude(script: Script, lib: Library, words: list[list[Word]], min_shot:
             raise PlanError(f"planning spent ${spent:.2f}, over the ${max_usd:.2f} cap")
         messages = messages + [
             {"role": "assistant", "content": text},
-            {"role": "user", "content": "These problems were found by checking your plan against the library "
-                                        "and the timings. Fix them and return the whole plan again:\n- "
-                                        + "\n- ".join(problems)},
+            {
+                "role": "user",
+                "content": "These problems were found by checking your plan against the library "
+                "and the timings. Fix them and return the whole plan again:\n- " + "\n- ".join(problems),
+            },
         ]
     fixes = repair(beats, script, lib, words, min_shot)
-    return Plan(planner="claude", model=MODEL, script_sha256=script.sha256, library_sha256=library_sha(lib),
-                beats=beats, fixes=fixes)
+    return Plan(
+        planner="claude",
+        model=MODEL,
+        script_sha256=script.sha256,
+        library_sha256=library_sha(lib),
+        beats=beats,
+        fixes=fixes,
+    )
 
 
 def _what_changed(old: dict[str, Any], new: dict[str, Any]) -> str:

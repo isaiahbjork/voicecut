@@ -46,8 +46,13 @@ def hear(path: Path, prompt: str) -> list[tuple[str, float, float]]:
     """Whisper's words with start and end seconds. The script is the prompt, so names come back closer."""
     x = audio.read_audio(path, sr=16_000)
     segments, _ = _whisper().transcribe(
-        x.astype(np.float32), language="en", word_timestamps=True, beam_size=5,
-        vad_filter=False, condition_on_previous_text=False, initial_prompt=prompt[:400],
+        x.astype(np.float32),
+        language="en",
+        word_timestamps=True,
+        beam_size=5,
+        vad_filter=False,
+        condition_on_previous_text=False,
+        initial_prompt=prompt[:400],
     )
     return [(w.word.strip(), float(w.start), float(w.end)) for s in segments for w in (s.words or [])]
 

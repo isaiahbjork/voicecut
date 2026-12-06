@@ -1,9 +1,9 @@
 """voicecut: script in, narrated and captioned video out.
 
-    voicecut make samples/hearthwood/script.md            voice, align, plan, then render if approved
-    voicecut plan samples/hearthwood/script.md --planner claude
-    voicecut approve samples/hearthwood/script.md --by "Your Name"
-    voicecut render samples/hearthwood/script.md --formats 9x16,16x9
+voicecut make samples/hearthwood/script.md            voice, align, plan, then render if approved
+voicecut plan samples/hearthwood/script.md --planner claude
+voicecut approve samples/hearthwood/script.md --by "Your Name"
+voicecut render samples/hearthwood/script.md --formats 9x16,16x9
 """
 
 from __future__ import annotations
@@ -65,71 +65,97 @@ def _run(fn) -> None:  # type: ignore[no-untyped-def]
 @app.command()
 def voice(script: ScriptArg, voice: VoiceOpt = None) -> None:
     """Voice every beat (cached) and time every word."""
+
     def go() -> None:
         job = Job(script, voice)
         for beat, a, ws in zip(job.script.beats, job.voiced(), job.words(), strict=True):
-            typer.echo(f"  {beat.index + 1:>2}  {a.duration:5.2f}s  {a.loudness:6.1f} LUFS  "
-                       f"{sum(w.heard for w in ws)}/{len(ws)} heard  {beat.title}")
+            typer.echo(
+                f"  {beat.index + 1:>2}  {a.duration:5.2f}s  {a.loudness:6.1f} LUFS  "
+                f"{sum(w.heard for w in ws)}/{len(ws)} heard  {beat.title}"
+            )
+
     _run(go)
 
 
 @app.command()
-def plan(script: ScriptArg, planner: Annotated[str, typer.Option(help="auto, claude, replay or rules.")] = "auto",
-         max_usd: Annotated[float, typer.Option(help="Spend cap for a live Claude plan.")] = 1.0,
-         voice: VoiceOpt = None) -> None:
+def plan(
+    script: ScriptArg,
+    planner: Annotated[str, typer.Option(help="auto, claude, replay or rules.")] = "auto",
+    max_usd: Annotated[float, typer.Option(help="Spend cap for a live Claude plan.")] = 1.0,
+    voice: VoiceOpt = None,
+) -> None:
     """Plan the b-roll, emphasis and cuts, and write storyboard.html for approval."""
+
     def go() -> None:
         if planner not in ("auto", "claude", "replay", "rules"):
             raise VoicecutError("--planner must be auto, claude, replay or rules")
         job = Job(script, voice)
         job.plan(planner if planner != "auto" else "auto", max_usd)  # type: ignore[arg-type]
         typer.echo(f"storyboard: {job.dir / 'storyboard.html'}")
-        typer.echo(f"approve it: voicecut approve {script} --by \"Your Name\"")
+        typer.echo(f'approve it: voicecut approve {script} --by "Your Name"')
+
     _run(go)
 
 
 @app.command()
 def approve(script: ScriptArg, by: Annotated[str, typer.Option(help="Who approved the storyboard.")]) -> None:
     """Record that a person approved the current plan. A later change to the plan needs a new approval."""
+
     def go() -> None:
         rec = Job(script).approve(by)
         typer.echo(f"approved plan {rec['plan_sha256'][:12]} as {by}")
+
     _run(go)
 
 
 @app.command()
-def render(script: ScriptArg, formats: Formats = "9x16,16x9", crf: int = 20, voice: VoiceOpt = None,
-           check_only: Annotated[bool, typer.Option(help="Run QA on the edit and the mix, skip the video.")] = False
-           ) -> None:
+def render(
+    script: ScriptArg,
+    formats: Formats = "9x16,16x9",
+    crf: int = 20,
+    voice: VoiceOpt = None,
+    check_only: Annotated[bool, typer.Option(help="Run QA on the edit and the mix, skip the video.")] = False,
+) -> None:
     """Mix, run QA, render with Remotion, and check the finished files. Exits 1 if QA fails."""
+
     def go() -> None:
         job = Job(script, voice)
         reports = job.render(_formats(formats), crf, skip_video=check_only)
         for r in reports.values():
             _print_report(r)
         if not all(r.ok for r in reports.values()):
-            typer.secho("\nQA failed: nothing was published. Fix the reasons above and render again.", fg="red", err=True)
+            typer.secho(
+                "\nQA failed: nothing was published. Fix the reasons above and render again.", fg="red", err=True
+            )
             raise typer.Exit(1)
         if not check_only:
             for a in reports:
                 typer.echo(f"  {job.out / f'{job.dir.name}-{a}.mp4'}")
+
     _run(go)
 
 
 @app.command()
-def make(script: ScriptArg, formats: Formats = "9x16,16x9",
-         planner: Annotated[str, typer.Option(help="auto, claude, replay or rules.")] = "auto",
-         voice: VoiceOpt = None) -> None:
+def make(
+    script: ScriptArg,
+    formats: Formats = "9x16,16x9",
+    planner: Annotated[str, typer.Option(help="auto, claude, replay or rules.")] = "auto",
+    voice: VoiceOpt = None,
+) -> None:
     """Everything: voice, align, plan, then render if the plan is approved."""
+
     def go() -> None:
         job = Job(script, voice)
         p = job.plan(planner)  # type: ignore[arg-type]
         a = job.approval()
         if not a or a["plan_sha256"] != p.sha256():
-            typer.echo(f"\nreview {job.dir / 'storyboard.html'}\nthen: voicecut approve {script} --by \"Your Name\" "
-                       f"&& voicecut render {script}")
+            typer.echo(
+                f'\nreview {job.dir / "storyboard.html"}\nthen: voicecut approve {script} --by "Your Name" '
+                f"&& voicecut render {script}"
+            )
             return
         render(script, formats, 20, voice, False)
+
     _run(go)
 
 

@@ -1,0 +1,162 @@
+{
+ "planner": "claude",
+ "model": "claude-sonnet-5-5",
+ "script_sha256": "dd8ace83c110586da5af0b4e3a325571011be0bb2b6b295fa9a79e84ed587b86",
+ "library_sha256": "d0686279556a47fe33c2c017dd08667ccff5af7d3669a45d4f9a2ac72bde4cae",
+ "beats": [
+  {
+   "beat": 0,
+   "search": [
+    "skincare store shelf",
+    "single serum bottle",
+    "skincare routine set"
+   ],
+   "emphasis": [
+    "bottle",
+    "$124"
+   ],
+   "shots": [
+    {
+     "clip": "product",
+     "at_word": 0,
+     "clip_from": 0.0,
+     "why": "Serum packshot on tinted paper shows the one bottle most stores sell."
+    },
+    {
+     "clip": "mobile-home",
+     "at_word": 6,
+     "clip_from": 0.0,
+     "why": "Phone home page with 'Shop the Routine $124' as the $124 routine is named."
+    }
+   ]
+  },
+  {
+   "beat": 1,
+   "search": [
+    "face scan video",
+    "woman turning head",
+    "skincare website hero",
+    "tap skin concern"
+   ],
+   "emphasis": [
+    "hero",
+    "transparent",
+    "shop"
+   ],
+   "shots": [
+    {
+     "clip": "hero-scan",
+     "at_word": 0,
+     "clip_from": 0.0,
+     "why": "Face-scan hero with headline as the hero is introduced."
+    },
+    {
+     "clip": "hero-scan",
+     "at_word": 10,
+     "clip_from": 6.0,
+     "why": "Head turns to profile while the video is described cut out and playing transparent."
+    },
+    {
+     "clip": "concerns",
+     "at_word": 20,
+     "clip_from": 3.5,
+     "why": "Concern tags then the tap that opens the shop at 'into the shop' (clip 8.8s)."
+    }
+   ]
+  },
+  {
+   "beat": 2,
+   "search": [
+    "skin quiz",
+    "quiz questions app",
+    "personalized routine result"
+   ],
+   "emphasis": [
+    "quiz",
+    "Six",
+    "set"
+   ],
+   "shots": [
+    {
+     "clip": "quiz",
+     "at_word": 0,
+     "clip_from": 0.0,
+     "why": "Question one of the skin quiz as it is introduced."
+    },
+    {
+     "clip": "quiz",
+     "at_word": 6,
+     "clip_from": 3.0,
+     "why": "An answer is picked and the quiz auto-advances, matching 'move on by themselves'."
+    },
+    {
+     "clip": "quiz",
+     "at_word": 13,
+     "clip_from": 12.0,
+     "why": "Result arrives showing the routine priced as a set."
+    }
+   ]
+  },
+  {
+   "beat": 3,
+   "search": [
+    "three step skincare",
+    "cart free gift",
+    "checkout bundle",
+    "trial kit"
+   ],
+   "emphasis": [
+    "Three",
+    "gift",
+    "trial"
+   ],
+   "shots": [
+    {
+     "clip": "routine",
+     "at_word": 0,
+     "clip_from": 0.0,
+     "why": "'Three steps' section with cream texture for the three steps and one bundle."
+    },
+    {
+     "clip": "checkout",
+     "at_word": 5,
+     "clip_from": 5.0,
+     "why": "Free gift unlocked in the cart as the gift is mentioned."
+    },
+    {
+     "clip": "product",
+     "at_word": 11,
+     "clip_from": 4.0,
+     "why": "Gallery of texture and hand shots stands in for the trial kit."
+    }
+   ]
+  },
+  {
+   "beat": 4,
+   "search": [
+    "phone website speed",
+    "lighthouse score 100",
+    "mobile page"
+   ],
+   "emphasis": [
+    "hundred",
+    "Lighthouse"
+   ],
+   "shots": [
+    {
+     "clip": "mobile-home",
+     "at_word": 0,
+     "clip_from": 10.0,
+     "why": "Phone page scrolling past the five formulas, a different part from beat 0, as the phone score is named."
+    },
+    {
+     "clip": "mobile-quiz",
+     "at_word": 8,
+     "clip_from": 3.0,
+     "why": "Another phone page, answer tapped, for Lighthouse on every page."
+    }
+   ]
+  }
+ ],
+ "fixes": []
+}

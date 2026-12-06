@@ -1,14 +1,14 @@
 """One video job, step by step. Each step writes its result next to the script, so any step can be re-run.
 
-    <script dir>/
-      script.md
-      words.json          word timings from the voice that will be rendered
-      plan.json           the visual plan            \\  kept in git: what a person
-      plan.cassette.json  the Claude exchange(s)      |  reviewed and approved,
-      storyboard.html     what the person approves    |  and why
-      approval.json       who approved which plan    /
-      qa-9x16.json ...    the QA reports
-      out/                narration, stems, mix, renders, SRT, thumbnails (not kept in git)
+<script dir>/
+  script.md
+  words.json          word timings from the voice that will be rendered
+  plan.json           the visual plan            \\  kept in git: what a person
+  plan.cassette.json  the Claude exchange(s)      |  reviewed and approved,
+  storyboard.html     what the person approves    |  and why
+  approval.json       who approved which plan    /
+  qa-9x16.json ...    the QA reports
+  out/                narration, stems, mix, renders, SRT, thumbnails (not kept in git)
 """
 
 from __future__ import annotations
@@ -74,11 +74,19 @@ class Job:
     def voiced(self) -> list[BeatAudio]:
         if self._audio is None:
             t = time.time()
-            self._audio = synthesize_beats(self.script, self.voice, self.cache, self.preset.audio.lufs,
-                                           self.preset.audio.true_peak, self.preset.timing.max_pause)
+            self._audio = synthesize_beats(
+                self.script,
+                self.voice,
+                self.cache,
+                self.preset.audio.lufs,
+                self.preset.audio.true_peak,
+                self.preset.timing.max_pause,
+            )
             fresh = sum(not a.cached for a in self._audio)
-            say(f"voice   {len(self._audio)} beats ({fresh} synthesized, {len(self._audio) - fresh} cached) "
-                f"with {self.voice.spec} in {time.time() - t:.1f}s")
+            say(
+                f"voice   {len(self._audio)} beats ({fresh} synthesized, {len(self._audio) - fresh} cached) "
+                f"with {self.voice.spec} in {time.time() - t:.1f}s"
+            )
         return self._audio
 
     def words(self) -> list[list[Word]]:
@@ -86,13 +94,23 @@ class Job:
             t = time.time()
             self._words = align_beats(list(self.script.beats), self.voiced())
             heard = self.heard_share()
-            (self.dir / "words.json").write_text(json.dumps({
-                "voice": self.voice.spec,
-                "beats": [{"duration": round(a.duration, 3), "words": [asdict(w) for w in ws]}
-                          for a, ws in zip(self.voiced(), self._words, strict=True)],
-            }, indent=1) + "\n")
-            say(f"align   {sum(len(w) for w in self._words)} words timed, {heard:.0%} heard exactly, "
-                f"in {time.time() - t:.1f}s")
+            (self.dir / "words.json").write_text(
+                json.dumps(
+                    {
+                        "voice": self.voice.spec,
+                        "beats": [
+                            {"duration": round(a.duration, 3), "words": [asdict(w) for w in ws]}
+                            for a, ws in zip(self.voiced(), self._words, strict=True)
+                        ],
+                    },
+                    indent=1,
+                )
+                + "\n"
+            )
+            say(
+                f"align   {sum(len(w) for w in self._words)} words timed, {heard:.0%} heard exactly, "
+                f"in {time.time() - t:.1f}s"
+            )
         return self._words
 
     def heard_share(self) -> float:
@@ -126,13 +144,23 @@ class Job:
             cassette = Cassette(self.cassette_path)
             if planner == "replay":
                 words = self.recorded_words()
-            plan = plan_claude(self.script, self.library, words, min_shot, cassette,
-                               "live" if planner == "claude" else "replay", max_usd, self.style_note())
+            plan = plan_claude(
+                self.script,
+                self.library,
+                words,
+                min_shot,
+                cassette,
+                "live" if planner == "claude" else "replay",
+                max_usd,
+                self.style_note(),
+            )
             if planner == "claude":
                 (self.dir / "plan.words.json").write_text(json.dumps([[asdict(w) for w in b] for b in words]) + "\n")
         self.plan_path.write_text(plan.model_dump_json(indent=1) + "\n")
-        say(f"plan    {plan.planner} plan {plan.sha256()[:12]} in {time.time() - t:.1f}s"
-            + (f", {len(plan.fixes)} corrected by code" if plan.fixes else ""))
+        say(
+            f"plan    {plan.planner} plan {plan.sha256()[:12]} in {time.time() - t:.1f}s"
+            + (f", {len(plan.fixes)} corrected by code" if plan.fixes else "")
+        )
         self.storyboard(plan)
         return plan
 
@@ -147,10 +175,15 @@ class Job:
         return [[Word(**w) for w in b] for b in json.loads(p.read_text())]
 
     def check_fits(self, plan: Plan) -> None:
-        problems = check_plan(plan.beats, self.script, self.library, self.words(), self.preset.timing.min_shot)
+        problems = check_plan(
+            plan.beats, self.script, self.library, self.words(), self.preset.timing.min_shot, strict=False
+        )
         if problems:
-            raise PlanError("the approved plan no longer fits this voice's timing:\n  " + "\n  ".join(problems)
-                            + "\nplan again (voicecut plan) and approve the new storyboard")
+            raise PlanError(
+                "the approved plan no longer fits this voice's timing:\n  "
+                + "\n  ".join(problems)
+                + "\nplan again (voicecut plan) and approve the new storyboard"
+            )
 
     def storyboard(self, plan: Plan) -> Path:
         cost = None
@@ -158,8 +191,17 @@ class Job:
             cost = json.loads(self.cassette_path.read_text()).get("total_cost_usd")
         approval = self.approval()
         by = approval["by"] if approval and approval["plan_sha256"] == plan.sha256() else None
-        return write_storyboard(self.dir / "storyboard.html", self.script, plan, self.library, self.words(),
-                                self.durations(), self.voice.spec, cost, by)
+        return write_storyboard(
+            self.dir / "storyboard.html",
+            self.script,
+            plan,
+            self.library,
+            self.words(),
+            self.durations(),
+            self.voice.spec,
+            cost,
+            by,
+        )
 
     def approval(self) -> dict[str, str] | None:
         return json.loads(self.approval_path.read_text()) if self.approval_path.exists() else None
@@ -168,8 +210,12 @@ class Job:
         plan = self.load_plan()
         if plan is None:
             raise ApprovalError("there is no current plan for this script; run voicecut plan first")
-        record = {"by": by, "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "plan_sha256": plan.sha256(),
-                  "script_sha256": self.script.sha256}
+        record = {
+            "by": by,
+            "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+            "plan_sha256": plan.sha256(),
+            "script_sha256": self.script.sha256,
+        }
         self.approval_path.write_text(json.dumps(record, indent=1) + "\n")
         self.storyboard(plan)
         return record
@@ -177,12 +223,16 @@ class Job:
     def approved_plan(self) -> Plan:
         plan = self.load_plan()
         if plan is None:
-            raise ApprovalError("no plan for this version of the script; run voicecut plan, review storyboard.html, "
-                                "then voicecut approve")
+            raise ApprovalError(
+                "no plan for this version of the script; run voicecut plan, review storyboard.html, "
+                "then voicecut approve"
+            )
         a = self.approval()
         if not a:
-            raise ApprovalError(f"the plan has not been approved; review {self.dir / 'storyboard.html'}, then "
-                                f"voicecut approve {self.script_path.name} --by NAME")
+            raise ApprovalError(
+                f"the plan has not been approved; review {self.dir / 'storyboard.html'}, then "
+                f"voicecut approve {self.script_path.name} --by NAME"
+            )
         if a["plan_sha256"] != plan.sha256():
             raise ApprovalError("the plan changed after it was approved; review the storyboard again and re-approve")
         return plan
@@ -190,12 +240,17 @@ class Job:
     def pauses(self, timing: Timing) -> list[tuple[float, float]]:
         """The gaps between beats that the script asked for with `pause:`."""
         d = self.durations()
-        return [(timing.beat_start[i] + d[i] - 0.05, timing.beat_start[i + 1] + 0.05)
-                for i, b in enumerate(self.script.beats[:-1]) if b.pause and b.pause > self.preset.qa.max_silence]
+        return [
+            (timing.beat_start[i] + d[i] - 0.05, timing.beat_start[i + 1] + 0.05)
+            for i, b in enumerate(self.script.beats[:-1])
+            if b.pause and b.pause > self.preset.qa.max_silence
+        ]
 
     def timelines(self, plan: Plan, aspects: list[str]) -> list[tuple[Timeline, list]]:  # type: ignore[type-arg]
-        return [build(self.script, self.preset, FORMATS[a], plan, self.library, self.durations(), self.words())
-                for a in aspects]
+        return [
+            build(self.script, self.preset, FORMATS[a], plan, self.library, self.durations(), self.words())
+            for a in aspects
+        ]
 
     def render(self, aspects: list[str], crf: int = 20, skip_video: bool = False) -> dict[str, qa.Report]:
         """Mix, check, render, check again. A render that fails QA is kept as *.failed.mp4 and nothing ships."""
@@ -206,8 +261,10 @@ class Job:
         timing = lay_out_time(self.script, self.preset, self.durations(), self.words())
         t = time.time()
         mix = build_mix(self.out, self.voiced(), timing.beat_start, timing.total, timing.words, self.preset.audio)
-        say(f"mix     {mix.loudness.integrated:.1f} LUFS, true peak {mix.loudness.true_peak:.1f} dBTP "
-            f"in {time.time() - t:.1f}s")
+        say(
+            f"mix     {mix.loudness.integrated:.1f} LUFS, true peak {mix.loudness.true_peak:.1f} dBTP "
+            f"in {time.time() - t:.1f}s"
+        )
         reports: dict[str, qa.Report] = {}
         for tl, pages in built:
             r = qa.Report(tl.aspect)

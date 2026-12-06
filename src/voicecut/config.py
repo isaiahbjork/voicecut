@@ -39,7 +39,12 @@ class Box(BaseModel):
         return self.x < o.right and o.x < self.right and self.y < o.bottom and o.y < self.bottom
 
     def inside(self, o: Box) -> bool:
-        return self.x >= o.x - 0.5 and self.y >= o.y - 0.5 and self.right <= o.right + 0.5 and self.bottom <= o.bottom + 0.5
+        return (
+            self.x >= o.x - 0.5
+            and self.y >= o.y - 0.5
+            and self.right <= o.right + 0.5
+            and self.bottom <= o.bottom + 0.5
+        )
 
 
 class Format(BaseModel):
@@ -55,7 +60,9 @@ class Format(BaseModel):
 FORMATS: dict[str, Format] = {
     # TikTok, Reels and Shorts draw their UI over the top ~240 px, the bottom ~460 px and a right-hand
     # column of buttons; text kept inside this box stays readable on all three.
-    "9x16": Format(aspect="9x16", width=1080, height=1920, safe=Box(x=64, y=240, w=1080 - 64 - 168, h=1920 - 240 - 460)),
+    "9x16": Format(
+        aspect="9x16", width=1080, height=1920, safe=Box(x=64, y=240, w=1080 - 64 - 168, h=1920 - 240 - 460)
+    ),
     # 16:9: title-safe (5% each side) plus room for a player's control bar at the bottom.
     "16x9": Format(aspect="16x9", width=1920, height=1080, safe=Box(x=96, y=54, w=1920 - 192, h=1080 - 54 - 96)),
 }
@@ -128,6 +135,10 @@ class QaCfg(BaseModel):
     min_heard: float = 0.85  # share of script words the aligner heard exactly; below this is a warning
 
 
+def _default_layout() -> dict[str, dict[str, Layout]]:
+    return {"9x16": {"desktop": "window", "mobile": "phone"}, "16x9": {"desktop": "window", "mobile": "phone"}}
+
+
 class Preset(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     name: str
@@ -139,10 +150,7 @@ class Preset(BaseModel):
     timing: Timing = Timing()
     qa: QaCfg = QaCfg()
     # how each kind of clip is framed, per format
-    layout: dict[str, dict[str, Layout]] = Field(
-        default_factory=lambda: {"9x16": {"desktop": "window", "mobile": "phone"},
-                                 "16x9": {"desktop": "window", "mobile": "phone"}}
-    )
+    layout: dict[str, dict[str, Layout]] = Field(default_factory=lambda: _default_layout())
     push: float = Field(default=0.05, ge=0, le=0.3)  # slow push-in over each shot
     backdrop: Literal["stage", "blur"] = "stage"  # behind framed footage: the dark stage, or the clip itself, blurred
     chrome: bool = True  # signature + section label + progress line (16:9)

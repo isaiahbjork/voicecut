@@ -52,8 +52,13 @@ def render_video(work: Path, lib: Library, timelines: list[Timeline], crf: int =
     for tl in timelines:
         props = work / f"timeline-{tl.aspect}.json"
         props.write_text(tl.model_dump_json())
-        jobs.append({"props": str(props), "out": str(work / f"video-{tl.aspect}.silent.mp4"),
-                     "thumb": str(work / f"thumb-{tl.aspect}.jpg")})
+        jobs.append(
+            {
+                "props": str(props),
+                "out": str(work / f"video-{tl.aspect}.silent.mp4"),
+                "thumb": str(work / f"thumb-{tl.aspect}.jpg"),
+            }
+        )
     spec = work / "render-jobs.json"
     spec.write_text(json.dumps({"publicDir": str(pub), "bundleDir": str(work / "bundle"), "crf": crf, "jobs": jobs}))
     p = subprocess.run([node_bin(), str(RENDERER / "render.mjs"), str(spec)], cwd=RENDERER)
@@ -65,6 +70,29 @@ def render_video(work: Path, lib: Library, timelines: list[Timeline], crf: int =
 
 def mux(video: Path, mix: Path, out: Path) -> Path:
     """Silent video + the mastered mix -> the deliverable (H.264 copied, AAC 192k, faststart)."""
-    run_ffmpeg(["-y", "-i", str(video), "-i", str(mix), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
-                "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest", "-movflags", "+faststart", str(out)])
+    run_ffmpeg(
+        [
+            "-y",
+            "-i",
+            str(video),
+            "-i",
+            str(mix),
+            "-map",
+            "0:v:0",
+            "-map",
+            "1:a:0",
+            "-c:v",
+            "copy",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+            "-ar",
+            "48000",
+            "-shortest",
+            "-movflags",
+            "+faststart",
+            str(out),
+        ]
+    )
     return out

@@ -54,8 +54,10 @@ def _fetch(name: str, sha: str) -> Path:
 def _model() -> Any:
     from kokoro_onnx import Kokoro
 
-    return Kokoro(str(_fetch("kokoro-v1.0.onnx", FILES["kokoro-v1.0.onnx"])),
-                  str(_fetch("voices-v1.0.bin", FILES["voices-v1.0.bin"])))
+    return Kokoro(
+        str(_fetch("kokoro-v1.0.onnx", FILES["kokoro-v1.0.onnx"])),
+        str(_fetch("voices-v1.0.bin", FILES["voices-v1.0.bin"])),
+    )
 
 
 class KokoroVoice:

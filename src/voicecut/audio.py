@@ -40,7 +40,8 @@ def read_audio(path: Path, sr: int = SR, channels: int = 1) -> np.ndarray:
     """Decode any audio file to float32 at `sr`, shape (n,) for mono or (n, 2) for stereo."""
     raw = subprocess.run(
         [ffmpeg_bin(), "-v", "error", "-i", str(path), "-f", "f32le", "-ac", str(channels), "-ar", str(sr), "-"],
-        capture_output=True, check=False,
+        capture_output=True,
+        check=False,
     )
     if raw.returncode != 0:
         raise RenderError(f"could not decode {path}: {raw.stderr.decode(errors='replace').strip()}")
@@ -66,9 +67,31 @@ def resample(x: np.ndarray, sr_from: int, sr_to: int = SR) -> np.ndarray:
     if sr_from == sr_to:
         return x.astype(np.float32)
     p = subprocess.run(
-        [ffmpeg_bin(), "-v", "error", "-f", "f32le", "-ar", str(sr_from), "-ac", "1", "-i", "-",
-         "-af", "aresample=filter_size=64", "-f", "f32le", "-ar", str(sr_to), "-ac", "1", "-"],
-        input=x.astype(np.float32).tobytes(), capture_output=True, check=True,
+        [
+            ffmpeg_bin(),
+            "-v",
+            "error",
+            "-f",
+            "f32le",
+            "-ar",
+            str(sr_from),
+            "-ac",
+            "1",
+            "-i",
+            "-",
+            "-af",
+            "aresample=filter_size=64",
+            "-f",
+            "f32le",
+            "-ar",
+            str(sr_to),
+            "-ac",
+            "1",
+            "-",
+        ],
+        input=x.astype(np.float32).tobytes(),
+        capture_output=True,
+        check=True,
     )
     return np.frombuffer(p.stdout, dtype=np.float32).copy()
 
@@ -83,7 +106,7 @@ class Loudness:
 def measure(path: Path) -> Loudness:
     """Integrated loudness, true peak and loudness range, from ffmpeg's EBU R128 meter."""
     err = run_ffmpeg(["-i", str(path), "-map", "0:a:0", "-af", "ebur128=peak=true", "-f", "null", "-"])
-    summary = err[err.rfind("Summary:"):]
+    summary = err[err.rfind("Summary:") :]
     i = re.search(r"I:\s+(-?[\d.]+|-inf) LUFS", summary)
     lra = re.search(r"LRA:\s+(-?[\d.]+) LU", summary)
     tp = re.search(r"Peak:\s+(-?[\d.]+|-inf) dBFS", summary)
@@ -98,8 +121,9 @@ def measure(path: Path) -> Loudness:
 
 def momentary(path: Path) -> list[tuple[float, float]]:
     """(time s, momentary loudness LUFS) every 100 ms: the meter QA uses to check the bed under the voice."""
-    err = run_ffmpeg(["-i", str(path), "-af", "ebur128=metadata=1,ametadata=mode=print:key=lavfi.r128.M",
-                      "-f", "null", "-"])
+    err = run_ffmpeg(
+        ["-i", str(path), "-af", "ebur128=metadata=1,ametadata=mode=print:key=lavfi.r128.M", "-f", "null", "-"]
+    )
     times = [float(t) for t in re.findall(r"pts_time:([\d.]+)", err)]
     values = [float(v) for v in re.findall(r"lavfi\.r128\.M=(-?[\d.]+|-inf)", err.replace("=-inf", "=-120"))]
     return list(zip(times, values, strict=False))
@@ -118,7 +142,9 @@ def silences(path: Path, min_len: float, floor_db: float) -> list[tuple[float, f
 def duration(path: Path) -> float:
     p = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
-        capture_output=True, text=True, check=True,
+        capture_output=True,
+        text=True,
+        check=True,
     )
     return float(p.stdout.strip())
 
@@ -141,7 +167,9 @@ def trim(x: np.ndarray, sr: int = SR, floor_db: float = -50.0, pad: float = 0.03
     return x[a:b], a / sr
 
 
-def tighten(x: np.ndarray, max_pause: float, sr: int = SR, floor_db: float = -45.0) -> tuple[np.ndarray, list[tuple[float, float]]]:
+def tighten(
+    x: np.ndarray, max_pause: float, sr: int = SR, floor_db: float = -45.0
+) -> tuple[np.ndarray, list[tuple[float, float]]]:
     """Shorten pauses inside a beat to `max_pause` seconds, the way an editor closes up a read.
 
     Returns the samples and the cuts made, as (time in the input, seconds removed).
@@ -199,8 +227,20 @@ def normalize_file(src: Path, dst: Path, target: float, true_peak: float) -> Lou
     if abs(after.integrated - target) > 0.3:
         tmp = dst.with_suffix(".tmp.wav")
         g2 = target - after.integrated
-        run_ffmpeg(["-y", "-i", str(dst), "-af", f"volume={g2:.3f}dB,alimiter=limit={ceiling:.4f}:level=disabled",
-                    "-ar", str(SR), "-c:a", "pcm_s16le", str(tmp)])
+        run_ffmpeg(
+            [
+                "-y",
+                "-i",
+                str(dst),
+                "-af",
+                f"volume={g2:.3f}dB,alimiter=limit={ceiling:.4f}:level=disabled",
+                "-ar",
+                str(SR),
+                "-c:a",
+                "pcm_s16le",
+                str(tmp),
+            ]
+        )
         tmp.replace(dst)
         after = measure(dst)
     return after

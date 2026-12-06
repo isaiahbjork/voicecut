@@ -38,6 +38,11 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
+[tool.ruff.lint.per-file-ignores]
+# prose: the planner's prompt and the storyboard's HTML template read better unwrapped
+"src/voicecut/plan.py" = ["E501"]
+"src/voicecut/storyboard.py" = ["E501"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["e2e: runs the whole pipeline (local voice and alignment models, Node and Remotion)"]

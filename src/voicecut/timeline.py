@@ -186,7 +186,9 @@ def media_geometry(layout: Layout, fmt: Format, clip: Clip) -> tuple[Box, Box]:
     screen_w = screen_h / ar
     y = 400.0 if tall else 64.0 + PHONE_BEZEL
     media = Box(x=W / 2 - screen_w / 2, y=y, w=screen_w, h=screen_h)
-    frame = Box(x=media.x - PHONE_BEZEL, y=media.y - PHONE_BEZEL, w=screen_w + 2 * PHONE_BEZEL, h=screen_h + 2 * PHONE_BEZEL)
+    frame = Box(
+        x=media.x - PHONE_BEZEL, y=media.y - PHONE_BEZEL, w=screen_w + 2 * PHONE_BEZEL, h=screen_h + 2 * PHONE_BEZEL
+    )
     return frame, media
 
 
@@ -204,8 +206,15 @@ def wrap(text: str, font: Path, size: float, max_w: float, tracking: float = 0.0
 # --- the build ----------------------------------------------------------------------------------
 
 
-def build(script: Script, preset: Preset, fmt: Format, plan: Plan, lib: Library, durations: list[float],
-          words: list[list[Word]]) -> tuple[Timeline, list[Page]]:
+def build(
+    script: Script,
+    preset: Preset,
+    fmt: Format,
+    plan: Plan,
+    lib: Library,
+    durations: list[float],
+    words: list[list[Word]],
+) -> tuple[Timeline, list[Page]]:
     timing = lay_out_time(script, preset, durations, words)
     cap_font = asset(preset.captions.font)
     t = preset.timing
@@ -225,44 +234,95 @@ def build(script: Script, preset: Preset, fmt: Format, plan: Plan, lib: Library,
         layout = preset.layout[fmt.aspect][clip.kind]
         frame, media = media_geometry(layout, fmt, clip)
         push = (1.0, 1.0 + preset.push) if i % 2 == 0 else (1.0 + preset.push * 0.5, 1.0 + preset.push * 1.5)
-        shots.append(ShotT(
-            clip=cid, src=clip_src(lib, cid), kind=clip.kind, layout=layout,
-            start=frames(a), end=frames(b), clip_from=round(max(0.0, cfrom - (wt - a)), 3),
-            clip_duration=round(clip.duration, 3),
-            push=(round(push[0], 4), round(push[1], 4)), frame=frame, media=media,
-            source=(clip.width, clip.height), url=clip.info.url, why=why,
-            backdrop=preset.backdrop == "blur" and layout != "full",
-        ))
+        shots.append(
+            ShotT(
+                clip=cid,
+                src=clip_src(lib, cid),
+                kind=clip.kind,
+                layout=layout,
+                start=frames(a),
+                end=frames(b),
+                clip_from=round(max(0.0, cfrom - (wt - a)), 3),
+                clip_duration=round(clip.duration, 3),
+                push=(round(push[0], 4), round(push[1], 4)),
+                frame=frame,
+                media=media,
+                source=(clip.width, clip.height),
+                url=clip.info.url,
+                why=why,
+                backdrop=preset.backdrop == "blur" and layout != "full",
+            )
+        )
 
     # captions
     emph = {bp.beat: bp.emphasis for bp in plan.beats}
     pages = paginate(mark_emphasis(timing.words, emph), preset.captions, fmt, cap_font)
     captions = [
-        CaptionT(start=frames(p.start), end=frames(p.end), box=p.box, lines=[
-            CapLineT(y=ln.y, words=[CapWordT(text=w.text, x=w.x, w=w.w, start=frames(w.start), end=frames(w.end),
-                                             emphasis=w.emphasis) for w in ln.words])
-            for ln in p.lines
-        ])
+        CaptionT(
+            start=frames(p.start),
+            end=frames(p.end),
+            box=p.box,
+            lines=[
+                CapLineT(
+                    y=ln.y,
+                    words=[
+                        CapWordT(
+                            text=w.text, x=w.x, w=w.w, start=frames(w.start), end=frames(w.end), emphasis=w.emphasis
+                        )
+                        for w in ln.words
+                    ],
+                )
+                for ln in p.lines
+            ],
+        )
         for p in pages
     ]
 
     texts = _texts(script, preset, fmt, timing, durations)
     c = preset.captions
     style = Style(
-        bg=preset.theme.bg, text=preset.theme.text, muted=preset.theme.muted, accent=preset.theme.accent,
-        panel=preset.theme.panel, border=preset.theme.border, grid=preset.theme.grid, glow=preset.theme.glow,
-        cap_font=Path(c.font).name, cap_weight=c.weight, cap_size=c.size[fmt.aspect], cap_line_height=c.line_height,
-        cap_tracking=c.tracking, cap_color=c.color, cap_spoken=c.spoken, cap_active=c.active,
-        cap_emphasis=c.emphasis, cap_plate=c.plate or None, cap_outline=c.outline, cap_pop=c.pop,
+        bg=preset.theme.bg,
+        text=preset.theme.text,
+        muted=preset.theme.muted,
+        accent=preset.theme.accent,
+        panel=preset.theme.panel,
+        border=preset.theme.border,
+        grid=preset.theme.grid,
+        glow=preset.theme.glow,
+        cap_font=Path(c.font).name,
+        cap_weight=c.weight,
+        cap_size=c.size[fmt.aspect],
+        cap_line_height=c.line_height,
+        cap_tracking=c.tracking,
+        cap_color=c.color,
+        cap_spoken=c.spoken,
+        cap_active=c.active,
+        cap_emphasis=c.emphasis,
+        cap_plate=c.plate or None,
+        cap_outline=c.outline,
+        cap_pop=c.pop,
         cap_mark=c.mark or None,
     )
     tl = Timeline(
-        aspect=fmt.aspect, fps=FPS, width=fmt.width, height=fmt.height, duration=frames(timing.total),
-        preset=preset.name, style=style, safe=fmt.safe,
+        aspect=fmt.aspect,
+        fps=FPS,
+        width=fmt.width,
+        height=fmt.height,
+        duration=frames(timing.total),
+        preset=preset.name,
+        style=style,
+        safe=fmt.safe,
         title=TitleT(kicker=script.kicker, text=script.title, out=max(6, frames(t.lead_in) - 2)),
-        shots=shots, captions=captions, texts=texts,
-        end=EndT(start=frames(timing.end_card), line=script.end, url=script.url,
-                 logo=Path(preset.logo).name if preset.logo else None, byline=preset.byline),
+        shots=shots,
+        captions=captions,
+        texts=texts,
+        end=EndT(
+            start=frames(timing.end_card),
+            line=script.end,
+            url=script.url,
+            logo=Path(preset.logo).name if preset.logo else None,
+            byline=preset.byline,
+        ),
         chrome=preset.chrome and fmt.aspect == "16x9",
         progress=[frames(s) for s in timing.beat_start],
     )
@@ -294,20 +354,46 @@ def _texts(script: Script, preset: Preset, fmt: Format, timing: Timing, duration
                 box = Box(x=344, y=812 - h - 24, w=w, h=h)
             else:
                 box = Box(x=safe.x, y=safe.y + 16, w=w, h=h)
-            out.append(TextT(kind="lower", start=frames(b0), end=frames(min(b1, b0 + 3.6)), box=box,
-                             lines=[title.strip()], sub=sub.strip() or None, size=size, sub_size=sub_size))
+            out.append(
+                TextT(
+                    kind="lower",
+                    start=frames(b0),
+                    end=frames(min(b1, b0 + 3.6)),
+                    box=box,
+                    lines=[title.strip()],
+                    sub=sub.strip() or None,
+                    size=size,
+                    sub_size=sub_size,
+                )
+            )
         if beat.on_screen and fmt.aspect == "9x16":
             size = 60.0
             lines = wrap(beat.on_screen, head_font, size, safe.w - 8, -0.03)
             h = len(lines) * size * 1.05
             w = max(text_width(ln.replace("*", ""), head_font, size, -0.03) for ln in lines)
-            out.append(TextT(kind="headline", start=frames(b0), end=frames(b1), box=Box(x=safe.x, y=safe.y + 6, w=w, h=h),
-                             lines=lines, size=size))
+            out.append(
+                TextT(
+                    kind="headline",
+                    start=frames(b0),
+                    end=frames(b1),
+                    box=Box(x=safe.x, y=safe.y + 6, w=w, h=h),
+                    lines=lines,
+                    size=size,
+                )
+            )
         if preset.chrome and fmt.aspect == "16x9":
             label = (beat.on_screen or beat.title).replace("*", "").upper()
             size = 15.0
             w = text_width(label, mono, size, 0.18)
             end = timing.beat_start[beat.index + 1] if beat.index + 1 < len(script.beats) else timing.end_card
-            out.append(TextT(kind="label", start=frames(b0), end=frames(end), box=Box(x=fmt.width - 72 - w, y=46, w=w, h=20),
-                             lines=[label], size=size))
+            out.append(
+                TextT(
+                    kind="label",
+                    start=frames(b0),
+                    end=frames(end),
+                    box=Box(x=fmt.width - 72 - w, y=46, w=w, h=20),
+                    lines=[label],
+                    size=size,
+                )
+            )
     return out

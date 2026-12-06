@@ -31,13 +31,21 @@ class BeatAudio:
 
 
 def beat_key(voice: Voice, text: str, target_lufs: float, max_pause: float) -> str:
-    blob = json.dumps({"voice": voice.identity(), "text": text, "lufs": target_lufs, "pause": max_pause, "p": PIPELINE},
-                      sort_keys=True)
+    blob = json.dumps(
+        {"voice": voice.identity(), "text": text, "lufs": target_lufs, "pause": max_pause, "p": PIPELINE},
+        sort_keys=True,
+    )
     return hashlib.sha256(blob.encode()).hexdigest()[:24]
 
 
-def synthesize_beats(script: Script, voice: Voice, cache_root: Path, target_lufs: float = -14.0,
-                     true_peak: float = -1.0, max_pause: float = 0.45) -> list[BeatAudio]:
+def synthesize_beats(
+    script: Script,
+    voice: Voice,
+    cache_root: Path,
+    target_lufs: float = -14.0,
+    true_peak: float = -1.0,
+    max_pause: float = 0.45,
+) -> list[BeatAudio]:
     out: list[BeatAudio] = []
     cache_root.mkdir(parents=True, exist_ok=True)
     for beat in script.beats:
@@ -46,7 +54,7 @@ def synthesize_beats(script: Script, voice: Voice, cache_root: Path, target_lufs
         if wav.exists() and meta_path.exists():
             meta = json.loads(meta_path.read_text())
             words = tuple(tuple(w) for w in meta["words"]) if meta.get("words") else None
-            out.append(BeatAudio(beat.index, wav, meta["duration"], meta["loudness"], True, words))  # type: ignore[arg-type]
+            out.append(BeatAudio(beat.index, wav, meta["duration"], meta["loudness"], True, words))
             continue
         print(f"  voice  beat {beat.index + 1}/{len(script.beats)}: {beat.title}", file=sys.stderr)
         synth = voice.synthesize(beat.text)
@@ -60,12 +68,17 @@ def synthesize_beats(script: Script, voice: Voice, cache_root: Path, target_lufs
         dur = len(x) / audio.SR
         words = None
         if synth.words is not None:
-            def shift(t: float) -> float:
+
+            def shift(t: float, offset: float = offset, cuts: list[tuple[float, float]] = cuts) -> float:
                 t -= offset
                 return t - sum(d for at, d in cuts if at < t)
 
             words = tuple((w, round(max(0.0, shift(a)), 4), round(min(dur, shift(b)), 4)) for w, a, b in synth.words)
-        meta_path.write_text(json.dumps({"duration": dur, "loudness": loud.integrated, "voice": voice.spec,
-                                         "text": beat.text, "words": words}, indent=1))
+        meta_path.write_text(
+            json.dumps(
+                {"duration": dur, "loudness": loud.integrated, "voice": voice.spec, "text": beat.text, "words": words},
+                indent=1,
+            )
+        )
         out.append(BeatAudio(beat.index, wav, dur, loud.integrated, False, words))
     return out

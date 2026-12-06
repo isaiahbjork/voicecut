@@ -21,21 +21,55 @@ from .script import Script, norm_word
 def frame_jpeg(path: Path, at: float, width: int = 360) -> str:
     """A frame of a clip as a data URI (small JPEG)."""
     p = subprocess.run(
-        ["ffmpeg", "-v", "error", "-ss", f"{at:.2f}", "-i", str(path), "-frames:v", "1",
-         "-vf", f"scale={width}:-2", "-q:v", "5", "-f", "image2", "-c:v", "mjpeg", "-"],
-        capture_output=True, check=False,
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-ss",
+            f"{at:.2f}",
+            "-i",
+            str(path),
+            "-frames:v",
+            "1",
+            "-vf",
+            f"scale={width}:-2",
+            "-q:v",
+            "5",
+            "-f",
+            "image2",
+            "-c:v",
+            "mjpeg",
+            "-",
+        ],
+        capture_output=True,
+        check=False,
     )
     return "data:image/jpeg;base64," + base64.b64encode(p.stdout).decode() if p.returncode == 0 and p.stdout else ""
 
 
-def write_storyboard(path: Path, script: Script, plan: Plan, lib: Library, words: list[list[Word]],
-                     durations: list[float], voice: str, cost_usd: float | None, approval: str | None) -> Path:
+def write_storyboard(
+    path: Path,
+    script: Script,
+    plan: Plan,
+    lib: Library,
+    words: list[list[Word]],
+    durations: list[float],
+    voice: str,
+    cost_usd: float | None,
+    approval: str | None,
+) -> Path:
     e = html.escape
-    planner = ("Claude (" + (plan.model or "") + ")" if plan.planner == "claude"
-               else "rules (deterministic stand-in, not a model)")
+    planner = (
+        "Claude (" + (plan.model or "") + ")"
+        if plan.planner == "claude"
+        else "rules (deterministic stand-in, not a model)"
+    )
     cost = f" · planning cost ${cost_usd:.3f}" if cost_usd is not None else ""
-    status = (f'<span class="ok">Approved by {e(approval)}</span>' if approval
-              else '<span class="wait">Waiting for approval</span>')
+    status = (
+        f'<span class="ok">Approved by {e(approval)}</span>'
+        if approval
+        else '<span class="wait">Waiting for approval</span>'
+    )
     rows = []
     for bp, beat, ws, dur in zip(plan.beats, script.beats, words, durations, strict=True):
         emph = {norm_word(x) for x in bp.emphasis}
@@ -65,9 +99,9 @@ def write_storyboard(path: Path, script: Script, plan: Plan, lib: Library, words
         rows.append(f"""
 <section class="beat">
   <header><span class="idx">{beat.index + 1:02d}</span><h2>{e(beat.title)}</h2><span class="dur">{dur:.1f}s</span></header>
-  <p class="vo">{' '.join(spans)}</p>
-  <div class="shots">{''.join(shots)}</div>
-  <ul class="meta">{''.join(extras)}</ul>
+  <p class="vo">{" ".join(spans)}</p>
+  <div class="shots">{"".join(shots)}</div>
+  <ul class="meta">{"".join(extras)}</ul>
 </section>""")
     fixes = "".join(f"<li>{e(f)}</li>" for f in plan.fixes) or "<li>None. The plan passed every check as returned.</li>"
     total = sum(durations)
@@ -101,9 +135,9 @@ figcaption{{padding:10px 12px;font-size:13px;color:var(--muted)}}figcaption code
 <div class="facts">{len(script.beats)} beats · {script.word_count} words · {total:.1f}s of narration · voice {e(voice)} · preset {e(script.preset)}</div>
 <div class="facts">plan by {e(planner)}{cost} · plan {plan.sha256()[:12]}</div>
 <div class="facts">{status}</div></div>
-{''.join(rows)}
+{"".join(rows)}
 <section class="fixes"><h2>Corrected by code after planning</h2><ul>{fixes}</ul></section>
-<div class="approve">Approve this plan: voicecut approve {e(script.path or 'script.md')} --by "Your Name"</div>
+<div class="approve">Approve this plan: voicecut approve {e(script.path or "script.md")} --by "Your Name"</div>
 </main></body></html>
 """)
     return path

@@ -40,8 +40,14 @@ def speech_spans(words: list[TimedWord], bridge: float = 0.35) -> list[tuple[flo
     return spans
 
 
-def envelope(n: int, spans: list[tuple[float, float]], under_db: float, open_db: float,
-             attack: float = 0.08, release: float = 0.35) -> np.ndarray:
+def envelope(
+    n: int,
+    spans: list[tuple[float, float]],
+    under_db: float,
+    open_db: float,
+    attack: float = 0.08,
+    release: float = 0.35,
+) -> np.ndarray:
     """Gain in dB per sample: `under_db` while speaking, `open_db` otherwise, with ramps either side."""
     g = np.full(n, open_db, dtype=np.float32)
     for a, b in spans:
@@ -70,14 +76,21 @@ def loop_to(x: np.ndarray, n: int, xfade: float = 0.5) -> np.ndarray:
     return out[:n]
 
 
-def build_mix(out_dir: Path, beats: list[BeatAudio], beat_start: list[float], total: float, words: list[TimedWord],
-              cfg: AudioCfg, bed_path: Path | None = None) -> Mix:
+def build_mix(
+    out_dir: Path,
+    beats: list[BeatAudio],
+    beat_start: list[float],
+    total: float,
+    words: list[TimedWord],
+    cfg: AudioCfg,
+    bed_path: Path | None = None,
+) -> Mix:
     n = int(total * SR)
     voice = np.zeros(n, dtype=np.float32)
     for ba, t0 in zip(beats, beat_start, strict=True):
         x = audio.read_audio(ba.path)
         i = int(t0 * SR)
-        voice[i:i + len(x)] += x[: max(0, n - i)]
+        voice[i : i + len(x)] += x[: max(0, n - i)]
     narration = audio.write_wav(out_dir / "narration.wav", voice)
     spans = speech_spans(words)
 
