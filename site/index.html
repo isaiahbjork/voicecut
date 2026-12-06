@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>voicecut: script in, narrated and captioned video out</title>
+<meta name="description" content="An open-source pipeline that turns a markdown script into narrated, word-captioned 9:16 and 16:9 videos: local voice, Claude-planned b-roll, a storyboard a person approves, Remotion render and a QA pass that fails bad renders.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://isaiahbjork.github.io/voicecut/">
+<meta property="og:title" content="voicecut: script in, narrated and captioned video out">
+<meta property="og:description" content="Local voice, word-timed captions, Claude-planned b-roll, a storyboard a person approves, Remotion render, and QA that fails bad renders.">
+<meta property="og:image" content="https://isaiahbjork.github.io/voicecut/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="voicecut: script in, narrated and captioned video out">
+<meta name="twitter:description" content="Local voice, word-timed captions, Claude-planned b-roll, a storyboard a person approves, Remotion render, and QA that fails bad renders.">
+<meta name="twitter:image" content="https://isaiahbjork.github.io/voicecut/og.png"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23111'/><rect x='9' y='9' width='14' height='14' rx='3' fill='%23ec5c13'/></svg>">
+<style>
+@font-face{font-family:"Display";src:url(fonts/BjorkGroteskDisplay-Semibold-v3.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Display";src:url(fonts/BjorkGroteskDisplay-Italic-v3.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Body";src:url(fonts/BjorkGroteskAlpha-Regular-v13.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Body";src:url(fonts/BjorkGroteskAlpha-Medium-v13.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Mono";src:url(fonts/GeistMono-Variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#111;--panel:#151515;--line:#242424;--text:#ededed;--muted:#9b9b9b;--faint:#5c5c5c;--accent:#ec5c13;--ok:#4ade80}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 Body,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0;font:13px Mono,ui-monospace,monospace;letter-spacing:.06em}
+nav .name{display:flex;align-items:center;gap:10px}nav .name i{width:10px;height:10px;border-radius:2px;background:var(--accent)}
+nav .links{display:flex;gap:22px;color:var(--muted)}
+header{padding:64px 0 40px}
+@media (min-width:1000px){header{display:grid;grid-template-columns:minmax(0,1fr) 600px;gap:56px;align-items:center}header .phones{margin:0;grid-template-columns:1fr 1fr;gap:24px}}
+.k{font:12px Mono,ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 18px;display:flex;align-items:center;gap:10px}
+.k:before{content:"";width:9px;height:9px;border-radius:2px;background:var(--accent)}
+h1{font:600 clamp(40px,6vw,76px)/1.0 Display,sans-serif;letter-spacing:-.035em;margin:0;max-width:15ch}
+h1 em,h2 em{font-style:italic;font-weight:400;color:var(--accent)}
+.lede{max-width:62ch;color:#cfcfcf;font-size:19px;margin:26px 0 0}
+.cta{display:flex;flex-wrap:wrap;gap:12px 26px;margin-top:28px;font:14px Mono,ui-monospace,monospace}
+.cta a{text-decoration:none;border-bottom:1px solid var(--faint);padding-bottom:3px}.cta a:hover{border-color:var(--accent)}
+.phones{display:grid;grid-template-columns:repeat(2,minmax(0,330px));gap:40px;margin:56px 0 24px}
+figure{margin:0}video{display:block;width:100%;background:#000;border:1px solid var(--line)}
+.phone video{aspect-ratio:9/16;border-radius:26px}
+.wide video{aspect-ratio:16/9;border-radius:12px}
+figcaption{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:14px;font-size:15px}
+figcaption span{color:var(--muted);font:12px Mono,ui-monospace,monospace;letter-spacing:.04em}
+figcaption a{margin-left:auto;font:12px Mono,ui-monospace,monospace}
+section{padding:64px 0;border-top:1px solid var(--line)}
+h2{font:600 clamp(28px,4vw,44px)/1.08 Display,sans-serif;letter-spacing:-.03em;margin:0 0 18px;max-width:22ch}
+section>p,.two p{max-width:66ch;color:#cfcfcf}
+.wides{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px}.solo{max-width:960px}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0;border-top:1px solid var(--line)}
+ol.steps li{counter-increment:s;padding:20px 22px 22px 0;border-bottom:1px solid var(--line)}
+ol.steps li:before{content:counter(s,decimal-leading-zero);display:block;font:12px Mono,ui-monospace,monospace;color:var(--accent);margin-bottom:8px}
+ol.steps b{display:block;font-weight:500;margin-bottom:4px}ol.steps span{color:var(--muted);font-size:15px}
+table{width:100%;border-collapse:collapse;margin-top:26px;font-size:15px}
+th,td{text-align:left;padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font:12px Mono,ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400}
+tbody th{font-weight:500;white-space:nowrap}td.what{color:var(--muted)}tbody td:not(.what){font:13px Mono,ui-monospace,monospace;white-space:nowrap}
+.scroll{overflow-x:auto}
+.catch{margin-top:30px;padding:18px 20px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;background:var(--panel);max-width:80ch}
+.catch code{font:13px Mono,ui-monospace,monospace;color:#ffb48a}
+.faults{columns:2;column-gap:40px;padding-left:18px;color:#cfcfcf;margin-top:18px}.faults li{margin-bottom:6px;break-inside:avoid}
+footer{border-top:1px solid var(--line);padding:56px 0 72px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+footer img{height:44px;display:block}footer p{margin:10px 0 0;font:12px Mono,ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+footer .links{display:flex;gap:22px;font:13px Mono,ui-monospace,monospace}
+@media (max-width:760px){.phones{grid-template-columns:1fr 1fr;gap:16px}.wides{grid-template-columns:1fr}.faults{columns:1}header{padding:36px 0 24px}nav .links a.hide{display:none}}
+@media (max-width:420px){.wrap{padding:0 16px}.phones{gap:12px}figcaption a{margin-left:0}}
+</style></head><body>
+<div class="wrap">
+<nav><span class="name"><i></i>voicecut</span><span class="links"><a class="hide" href="#qa">QA</a><a class="hide" href="storyboards/hearthwood.html">Storyboard</a><a href="https://github.com/isaiahbjork/voicecut">GitHub</a></span></nav>
+<header><div>
+<p class="k">Open source · Python, Claude, Remotion</p>
+<h1>Script in. Narrated, captioned video <em>out.</em></h1>
+<p class="lede">voicecut voices a markdown script on your own machine, times every word, has Claude plan the b-roll and the cuts, waits for a person to approve the storyboard, renders 9:16 and 16:9 with Remotion, and fails any render that does not pass QA. These two shorts are its output, footage and all; nothing was edited by hand.</p>
+<p class="cta"><a href="https://github.com/isaiahbjork/voicecut">Code on GitHub</a><a href="storyboards/hearthwood.html">Open a storyboard</a><a href="#qa">See the QA</a></p>
+</div>
+<div class="phones"><figure class="phone"><video src="media/hearthwood-9x16.mp4" poster="media/hearthwood-9x16.jpg" controls playsinline preload="none"></video>
+<figcaption><b>Hearthwood Coffee</b><span>studio preset · 38 s · plan $0.051 · QA passed</span>
+<a href="storyboards/hearthwood.html">Storyboard</a></figcaption></figure><figure class="phone"><video src="media/dew-theory-9x16.mp4" poster="media/dew-theory-9x16.jpg" controls playsinline preload="none"></video>
+<figcaption><b>Dew Theory</b><span>bold preset · 35 s · plan $0.044 · QA passed</span>
+<a href="storyboards/dew-theory.html">Storyboard</a></figcaption></figure></div>
+</header>
+
+<section><p class="k">One script, two formats</p><h2>The same plan, laid out <em>again</em> for 16:9</h2>
+<p>Captions, titles and footage frames are laid out per format from the font's own measurements, so the 16:9 cut is not a crop of the vertical one. The b-roll is screen recordings of the two stores, which I built.</p>
+<div class="wides"><figure class="wide"><video src="media/hearthwood-16x9.mp4" poster="media/hearthwood-16x9.jpg" controls playsinline preload="none"></video>
+<figcaption><b>Hearthwood Coffee</b><span>16:9 from the same script and plan</span></figcaption></figure><figure class="wide"><video src="media/dew-theory-16x9.mp4" poster="media/dew-theory-16x9.jpg" controls playsinline preload="none"></video>
+<figcaption><b>Dew Theory</b><span>16:9 from the same script and plan</span></figcaption></figure></div></section>
+<section><p class="k">The pipeline</p><h2>How a script becomes a video</h2>
+<ol class="steps">
+<li><b>Script</b><span>Markdown beats with optional on-screen text, b-roll hints and lower thirds.</span></li>
+<li><b>Voice</b><span>Kokoro-82M on the CPU, no key, or Fish Audio on your key. Cached per beat at −14 LUFS.</span></li>
+<li><b>Word timing</b><span>faster-whisper hears each beat; its timings are laid onto the script's own spelling.</span></li>
+<li><b>Plan</b><span>Claude picks clips, cut words, start points and emphasis. Code checks the plan and sends problems back once.</span></li>
+<li><b>Storyboard</b><span>One HTML page with frames from every shot. A person approves it; the approval is tied to the plan's hash.</span></li>
+<li><b>Render</b><span>Remotion paints the timeline Python laid out: 9:16 and 16:9, a frame-0 title card for the grid cover.</span></li>
+<li><b>QA</b><span>Loudness, silence, the bed under the voice, caption safe zones and overlaps, stretched clips, the finished file.</span></li>
+<li><b>Out</b><span>MP4 per format, SRT captions and a thumbnail. A render that fails QA ships nothing.</span></li>
+</ol></section>
+<section id="qa"><p class="k">QA</p><h2>Renders that fail a check never reach a person</h2>
+<p>Every check is measured, not assumed: loudness by ffmpeg's EBU R128 meter, silence by its detector, caption boxes from the same layout the renderer paints. These are the numbers from the two renders above.</p>
+<div class="scroll"><table><thead><tr><th>Check</th><th>What it measures</th><th>Hearthwood</th><th>Dew Theory</th></tr></thead><tbody>
+<tr><th>Loudness</th><td class='what'>Integrated LUFS of the mix (target −14 ± 1) and true peak (≤ −1 dBTP)</td><td>-14.0 LUFS · -2.7 dBTP</td><td>-14.0 LUFS · -3.0 dBTP</td></tr>
+<tr><th>Silence</th><td class='what'>Any stretch over 0.6 s quieter than −45 dB inside the narration</td><td>none over 0.6 s</td><td>none over 0.6 s</td></tr>
+<tr><th>Bed</th><td class='what'>How far the music sits under the voice while it speaks (target 16 dB)</td><td>16.7 dB under</td><td>16.2 dB under</td></tr>
+<tr><th>Captions</th><td class='what'>Every page inside the safe zone, no two on screen at once, none over a title</td><td>18 caption pages</td><td>47 caption pages</td></tr>
+<tr><th>Resolution</th><td class='what'>How far any clip is stretched at its tightest push (limit 1.5×)</td><td>worst 0.80× (9:16)</td><td>worst 1.47× (9:16)</td></tr>
+<tr><th>File</th><td class='what'>Frame count, size and loudness of the finished MP4, after encoding</td><td>-14.1 LUFS in the file</td><td>-14.0 LUFS in the file</td></tr>
+</tbody></table></div>
+<div class="catch">The first Dew Theory render failed QA, and nothing was published: <code>mobile-home (780x1688) is stretched 1.51x in the full layout; the limit is 1.5x</code>. A phone recording 780 pixels wide, pushed in for motion, was too soft for a full-bleed 1080 frame. The bold preset's push came down from 6% to 4% and the render passed.</div>
+<p style="margin-top:28px">The test suite also seeds seven faults into a clean edit, and QA must catch each one with the right check:</p>
+<ul class="faults"><li>a caption pushed into the platform's caption area</li><li>two caption pages on screen at once</li><li>a caption on top of a lower third</li><li>a 640×360 clip stretched to fill a 9:16 frame</li><li>1.2 s of dead air in the narration</li><li>a mix 6 dB too quiet</li><li>a music bed only 5 dB under the voice</li></ul>
+</section>
+<section><p class="k">The run, measured</p><h2>What these two videos took</h2>
+<p>A cold run on an Apple-silicon laptop: voices synthesised from scratch, the approved plans replayed, both formats rendered. Planning cost $0.09 in total for the two recorded Claude runs.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Hearthwood</th><th>Dew Theory</th></tr></thead><tbody>
+<tr><th>Narration</th><td>95 words, 5 beats</td><td>94 words, 5 beats</td></tr>
+<tr><th>Video length</th><td>38.1 s</td><td>34.9 s</td></tr>
+<tr><th>Voice (Kokoro, CPU, cold)</th><td>0.0 s</td><td>0.0 s</td></tr>
+<tr><th>Word timing (faster-whisper)</th><td>0.0 s</td><td>0.0 s</td></tr>
+<tr><th>Plan (Claude Sonnet 5.5)</th><td>$0.051 · 2 calls · 8,855 in / 3,308 out</td><td>$0.044 · 2 calls · 7,735 in / 2,838 out</td></tr>
+<tr><th>Shots planned</th><td>11</td><td>13</td></tr>
+<tr><th>Mix and loudness</th><td>1.7 s</td><td>1.8 s</td></tr>
+<tr><th>Render, both formats (Remotion)</th><td>132 s</td><td>166 s</td></tr>
+</tbody></table></div></section>
+<footer><div><img src="signature.svg" alt="Isaiah Bjorklund"><p>Built by Isaiah Bjorklund</p></div>
+<div class="links"><a href="https://github.com/isaiahbjork/voicecut">GitHub</a><a href="storyboards/dew-theory.html">Dew Theory storyboard</a><a href="https://isaiahbjork.com">isaiahbjork.com</a></div></footer>
+</div></body></html>
